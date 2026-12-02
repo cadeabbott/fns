@@ -1,0 +1,92 @@
+\section{Future Work}
+\subsection{Three-Dimensional Sensitivity and Uncertainty}
+Extend the intended SENSMG workflow to three-dimensional Cartesian
+$(x,y,z)$ calculations. Introduce the published SENSMG framework
+\cite{favorite2018} and identify the capabilities of the particular branch
+used in this project. Separate proposed development from capabilities
+already present in that branch.
+\begin{itemize}
+\item Specify the target responses and sensitivity quantities, the required
+forward/adjoint interfaces, and the data needed for uncertainty propagation.
+\item Verify the extension first on tractable three-dimensional cases,
+including direct perturbation comparisons, before applying it to the FNS.
+\item Propagate available nuclear-data covariance information to selected
+responses. Keep this uncertainty separate from discretization error,
+Monte Carlo statistics, and uncertain physical model parameters.
+\end{itemize}
+\deliverable{A verified three-dimensional sensitivity workflow and a
+response-specific uncertainty budget. These are future deliverables.}
+
+\subsection{External Interrogation and Physical Measurements}
+Introduce the proposed americium--beryllium (AmBe) source in a future FNS
+configuration; confirm the source designation and characteristics in the
+final report. Specify the measurement configuration, detector apparatus,
+source characterization, background treatment, gate definitions, and
+counting/electronics effects needed to compare measured and modeled
+statistics. Plan a physical measurement with an uncertainty assessment.
+The present intrinsic-source leakage calculation is a precursor to this
+detector-response comparison.
+
+\subsection{Full-Fidelity MCNP Detector Reference}
+Construct a full-system MCNP model of the measured configuration, including
+the source, FNS, surrounding materials relevant to neutron return, and
+detector response. Calculate the same time-gated neutron-count statistics
+as the experiment. Establish agreement at documented precision and record
+end-to-end runtime. This becomes the computational reference for assessing
+the proposed hybrid approach, rather than treating the trimmed leakage
+calculation as a detector benchmark.
+
+\subsection{Hybrid Deterministic--Monte Carlo Detector Response}
+Apply the hybrid approach previously derived and implemented for the
+author's ANS Mathematics and Computation conference work. Insert the exact
+paper title, author list, year, and method reference after verification.
+Describe the intended division of work:
+\begin{enumerate}
+\item PARTISN supplies the required leakage response information from the
+FNS at a defined interface.
+\item MCNP transports from that interface through the external geometry
+to the detector and supplies the required detector-response information.
+\item The established coupling combines these quantities to predict
+time-gated detector count moments and a Feynman-$Y$ profile.
+\end{enumerate}
+Explain the interface information required by the actual derivation,
+including any spatial, energy, direction, time, and correlation dependence.
+Document the assumptions governing particles that return across the
+interface. Transferring a mean leakage distribution alone should not be
+presented as preserving higher-order count correlations without evidence.
+
+\deliverable{A three-way comparison of measurement, full-fidelity MCNP,
+and the hybrid calculation for the same detector observable, with consistent
+uncertainty estimates and runtime accounting. Runtime reduction is a
+hypothesis to test, not a claimed outcome.}
+
+\subsection{Path to a Journal Article}
+Organize the extension around four milestones: (1) resolve the common-
+geometry leakage comparison and complete the gate-time study; (2) establish
+the physical measurement and full-system Monte Carlo reference; (3) verify
+the hybrid coupling against that reference; and (4) quantify accuracy,
+uncertainty, and computational cost across relevant configurations.
+Distinguish one-time preparation costs from costs that recur for each new
+source, detector placement, or gate set. Use those results to establish
+where the hybrid method provides a useful computational advantage.
+
+\section{Conclusions}
+\draftnote{Write this section after inserting the results. Use only
+findings demonstrated in the final tables and figures.}
+\begin{itemize}
+\item State what deterministic FNS representation was produced and which
+geometry changes were assessed.
+\item Quantify the observed \keff\ shifts, numerical convergence, and
+eigenvalue cost comparison; state the limits of the agreement.
+\item State the verified leakage-moment comparison at the selected gate,
+its uncertainty or convergence limitations, and its computational cost.
+If agreement was not achieved, describe the unresolved discrepancy.
+\item Identify the next decisive step toward detector-response validation
+and the proposed hybrid calculation.
+\end{itemize}
+
+\section{Acknowledgments}
+\draftnote{Insert applicable funding, computational-resource, and
+institutional acknowledgments using confirmed wording. Record Austin
+Williams's contribution of the original FNS MCNP model in the contribution
+statement. No funding source or release identifier is presumed here.}

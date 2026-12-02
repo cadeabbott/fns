@@ -1,0 +1,16 @@
+{
+  "status": "unselected",
+  "selected_case_id": null,
+  "selected_input_sha256": null,
+  "selected_settings": null,
+  "reference_case_id": null,
+  "accuracy_evidence": null,
+  "timing_evidence": null,
+  "selection_rationale": null,
+  "code_build": null,
+  "nuclear_data": null,
+  "candidate": {
+    "energy_groups": 30,
+    "mesh": "one_fine_cell_per_coarse_interval"
+  }
+}

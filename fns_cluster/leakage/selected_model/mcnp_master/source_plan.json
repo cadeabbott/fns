@@ -1,0 +1,18 @@
+{
+  "status": "not_generated",
+  "geometry_source": "../../../templates/mcnp/m2_reduced/input.inp",
+  "source": "intrinsic_uranium_spontaneous_fission",
+  "source_event_rate_per_second": null,
+  "source_data_reference": null,
+  "multiplicity_model": null,
+  "spectrum_model": null,
+  "prompt_delayed_convention": null,
+  "source_window_shakes": null,
+  "analysis_window_shakes": null,
+  "warmup_shakes": null,
+  "random_seed": null,
+  "ptrac_schema": null,
+  "outer_surface_id": 999,
+  "count_definition": "outward_terminal_leakage_unit_efficiency",
+  "source_normalization": "document_fission_event_rate_separately_from_neutron_rate"
+}

@@ -1,0 +1,79 @@
+{
+  "status": "geometry_and_material_checks_passed",
+  "transport_run": false,
+  "local_library_binding_required": true,
+  "source": "templates/mcnp/m2_reduced/input.inp",
+  "target": "templates/partisn/d2_reduced/input.inp",
+  "boundary_cm": [
+    [
+      -29.67,
+      116.03
+    ],
+    [
+      -39.37,
+      116.03
+    ],
+    [
+      -29.67,
+      110.95
+    ]
+  ],
+  "coarse_intervals": [
+    69,
+    79,
+    31
+  ],
+  "fine_intervals": [
+    69,
+    79,
+    31
+  ],
+  "coarse_cells": 168981,
+  "point_classifications_checked": 1520829,
+  "concrete_pedestal_cm": 30.48,
+  "fuel_element_count": 2360,
+  "materials": [
+    {
+      "zone": 1,
+      "material": "fuel",
+      "volume_cm3": 121496.29250808098,
+      "density_g_cm3": 16.22002023657197,
+      "mass_g": 1970672.3231495407
+    },
+    {
+      "zone": 2,
+      "material": "poly",
+      "volume_cm3": 309155.74941191886,
+      "density_g_cm3": 0.93,
+      "mass_g": 287514.8469530846
+    },
+    {
+      "zone": 3,
+      "material": "alum",
+      "volume_cm3": 180959.2751774999,
+      "density_g_cm3": 2.6989,
+      "mass_g": 488390.9877765545
+    },
+    {
+      "zone": 4,
+      "material": "air",
+      "volume_cm3": 204664.26582250017,
+      "density_g_cm3": 0.001205,
+      "mass_g": 246.62044031611268
+    },
+    {
+      "zone": 5,
+      "material": "steel",
+      "volume_cm3": 1743127.1003600005,
+      "density_g_cm3": 7.82,
+      "mass_g": 13631253.924815204
+    },
+    {
+      "zone": 6,
+      "material": "concrete",
+      "volume_cm3": 624484.42032,
+      "density_g_cm3": 2.3,
+      "mass_g": 1436314.166736
+    }
+  ]
+}

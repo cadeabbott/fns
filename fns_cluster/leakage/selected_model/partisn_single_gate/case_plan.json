@@ -1,0 +1,9 @@
+{
+  "status": "not_generated",
+  "gate_shakes": 1000,
+  "gate_seconds": 1e-05,
+  "keff_selection": "../../../keff/selected_model/selection.json",
+  "moment_selection": "../selection.json",
+  "mcnp_master": "../mcnp_master",
+  "source_configuration": null
+}

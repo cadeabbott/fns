@@ -1,0 +1,113 @@
+\subsection{Nuclear Data and Numerical Methods}
+\subsubsection{Consistent Physics Across the Codes}
+\begin{itemize}
+\item Record isotope compositions, densities, temperatures, evaluated-data
+releases, and the exact continuous-energy and multigroup library identifiers.
+Explain any differences in the data available to the two codes.
+\item Document resonance self-shielding treatment, group boundaries,
+weighting spectra, and material-dependent processing assumptions. Identify
+which libraries provide the required self-shielded data.
+\item Document thermal upscattering and any applicable bound-atom thermal
+scattering treatment. Check both data availability and solver settings;
+do not infer consistency from agreement in \keff\ alone.
+\item Record fission spectra, neutron yields, scattering expansion order,
+boundary conditions, and other relevant physics options. Keep data and
+geometry fixed when studying solver resolution.
+\end{itemize}
+\deliverable{A compact data-and-physics table with one column per code and
+an explicit column for known differences. Cite the actual library and
+processing documentation, with version or revision identifiers.}
+
+\subsubsection{Eigenvalue Calculation and Run Records}
+\begin{itemize}
+\item For MCNP, record histories per cycle, inactive and active cycles,
+source convergence evidence, independent repeats if used, the estimated
+\keff\ standard uncertainty, and timing.
+\item For PARTISN, record spatial cell counts, energy groups, quadrature
+family and order, actual direction count, scattering order, convergence
+tolerances, iteration limits, achieved residuals, and termination status.
+\item For every timed case, retain hardware, process/thread counts, code
+build, precision, wall time, total core-hours, and the phases included in
+the timing. Keep setup and transport costs distinguishable.
+\end{itemize}
+
+\section{Eigenvalue Results and Runtime}
+\subsection{Discretization Study and Computational Cost}
+Assess spatial, angular, and energy resolution using the reduced geometry
+M2 and its deterministic representation D2. Present the parameter-study
+results before selecting the configuration used for subsequent calculations.
+\begin{itemize}
+\item \textbf{Coarse and fine spatial meshes:} vary the coarse-mesh layout
+and fine subdivisions, retaining every material interface for a pure
+resolution study. Report coarse intervals, fine cells, \keff, and runtime.
+If a coarser representation changes material boundaries, identify it as a
+separate geometry approximation.
+\item \textbf{Energy groups:} compare the available group structures with
+consistent data processing where possible. Record the library, shielding,
+thermal treatment, and group boundaries for each case. Separate processing
+changes from the effect of group count.
+\item \textbf{Angular quadrature:} vary the discrete-ordinates quadrature,
+reporting family, order, direction count, \keff, and runtime. Keep the
+scattering expansion fixed or identify its variation separately.
+\item Compare individual refinements and a combined refinement to identify
+compensating errors. Retain failed, unconverged, and cap-limited cases with
+explicit status in the study records.
+\end{itemize}
+\deliverable{Resolution curves and an accuracy-versus-runtime plot, with
+an associated settings table. Identify the reference used to define
+$\Delta k$ and the numerical evidence supporting each candidate's accuracy.}
+
+\subsection{Selected Deterministic Configuration}
+State the selected energy-group structure, coarse mesh, fine subdivisions,
+quadrature, scattering order, convergence tolerances, and iteration limits.
+Explain the accuracy/runtime tradeoff using the parameter-study results.
+Use this configuration as the common model for the leakage calculations;
+assess the additional time-stepping and moment-convergence controls in the
+leakage study.
+\deliverable{A compact selected-settings table and a marked point on the
+accuracy-versus-runtime plot. Record the selected run identifier and its
+input in the calculation archive. Selection is based on the demonstrated
+tradeoff, rather than an assumption that the finest case is always required.}
+
+\subsection{Final Eigenvalue Comparison and Runtime}
+Use Table~\ref{tab:keff} to compare the original MCNP geometry M0, the
+homogenized full geometry M1, the reduced geometry M2, and the selected
+PARTISN configuration D2. Compare M1--M0 (element homogenization), M2--M1
+(domain reduction), M2--M0 (combined change), and D2--M2 (transport methods
+on the common reduced geometry). Express differences as
+\begin{equation}
+\Delta k_{\mathrm{pcm}}=10^5(k_A-k_B).
+\end{equation}
+This is a difference in $k$, not a difference in reactivity. For independent
+MCNP estimates, use
+$\sigma_{\Delta k}=\sqrt{\sigma_A^2+\sigma_B^2}$;
+include covariance if the estimates are correlated.
+
+\begin{table}[htbp]
+\caption{Final Eigenvalue and Runtime Comparison}
+\label{tab:keff}
+\centering\small
+\begin{tabular}{llll}
+\toprule
+Model & \keff & MC $1\sigma$ & Wall time\\
+\midrule
+M0 (MCNP) & \TBD & \TBD & \TBD\\
+M1 (MCNP) & \TBD & \TBD & \TBD\\
+M2 (MCNP) & \TBD & \TBD & \TBD\\
+D2 (selected) & \TBD & --- & \TBD\\
+\bottomrule
+\end{tabular}
+\end{table}
+The MCNP uncertainty entries describe sampling uncertainty. No statistical
+error bar is assigned to the deterministic result; the discretization and
+iteration evidence is reported in the preceding study. Nuclear-data
+uncertainty propagation for the three-dimensional model remains future work.
+
+Separate the runtime effect of simplifying MCNP geometry (M0 versus M2)
+from that of changing transport method (M2 versus D2). Report comparable
+accuracy targets, hardware, ranks/threads, setup and transport time, and
+core-hours when resource allocations differ. Use repeated timings where
+available and state which phases enter any quoted speedup.
+\deliverable{The four-model table, pairwise differences with appropriate
+statistical uncertainties, and the final runtime comparison. This concludes
+the eigenvalue results and establishes the model used in the leakage study.}

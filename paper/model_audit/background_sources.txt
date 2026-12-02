@@ -1,0 +1,50 @@
+BACKGROUND SOURCE CHECKS — December 2, 2026
+
+Pál (1958), On the Theory of Stochastic Processes in Nuclear Reactors.
+Publisher bibliographic record: https://link.springer.com/article/10.1007/BF02725086
+Volume 7, Supplement 1, pp. 25–42. Use original publication year 1958, not the online digitization date. Full article not retrieved; historical attribution corroborated by the Pázsit–Pál book and the retrieved PARTISN papers.
+
+Bell (1965), On the Stochastic Theory of Neutron Transport.
+https://wx1.ans.org/pubs/journals/nse/a_20042
+NSE 21(3), 390–401; DOI 10.13182/NSE65-1. Publisher abstract checked for first-collision formulation, nonlinear generating function, and relation to adjoint transport.
+
+Muñoz-Cobo, Perez, Verdu (1987), Stochastic Neutron Transport Theory: Neutron Counting Statistics in Nuclear Assemblies.
+https://www.tandfonline.com/doi/full/10.13182/NSE95-83
+https://www.ans.org/pubs/journals/nse/article-20420/
+NSE 95(2), 83–105. Publisher abstract supports count-generating-function, Feynman-Y/covariance and spatial/spectral scope. Do not confuse online 2017 digitization with original 1987 publication.
+
+Feynman, de Hoffmann, Serber (1956), Dispersion of the Neutron Emission in U-235 Fission.
+https://www.sciencedirect.com/science/article/pii/0891391956900420
+J. Nuclear Energy 3(1–2), 64–69 (publisher also lists inserted plates IN9–IN10).
+DOI 10.1016/0891-3919(56)90042-0. Checked publisher metadata and abstract; report facsimile in literature_library/papers/feynman1956_unt.pdf.
+
+Pázsit and Pál, Neutron Fluctuations: A Treatise on the Physics of Branching Processes.
+https://shop.elsevier.com/books/neutron-fluctuations/pazsit/978-0-08-045064-3
+Use standard 2008 imprint/copyright year. Publisher lists an October 2007 release. Local book /Users/cadeabbott/Downloads/pazsit_full_book.pdf checked for backward branching-process and stationary-gate treatment. Background uses Y=variance/mean-1 and a positive decay-rate convention; a single-mode formula is explicitly qualified, not assumed for FNS.
+
+MCNP: Kulesza et al., LA-UR-22-30006 Rev. 1 (2022).
+https://mcnp.lanl.gov/pdf_files/TechReport_2022_LANL_LA-UR-22-30006Rev.1_KuleszaAdamsEtAl.pdf
+Manual identity, authors and revision verified against official LANL record. Citation describes code methods, not a claim about the executable version used in this FNS study.
+
+PARTISN: official RSICC package description.
+https://rsicc-docs.ornl.gov/abstract/P/PARTISN--02.html
+Sections 4–5 checked for multigroup discrete ordinates, forward/adjoint and stochastic capabilities, and supported geometry. Package version in reference is not a run-version claim.
+
+Davis-Fichtl and Prinja (2017), A Deterministic Transport Method for Calculating the Moments of the Fission Number Distribution.
+Local paper: literature_library/papers/fichtl2017.pdf.
+M&C 2017, Jeju, April 16–20. Title/authors, abstract, introduction, and transport formulation checked. Neutron-population and cumulative-fission responses are distinguished from leakage counts.
+
+Moussa, Prinja, Hart, Davis (2023), Deterministic Computation of Leakage Neutron Multiplicity Moments in PARTISN.
+M&C 2023 program: https://ncsp.llnl.gov/sites/ncsp/files/2023-12/im-1087799-2.pdf
+Paper 294, August 15 session; conference August 13–17, Niagara Falls. Title/authors corroborated in Abbott PHYSOR paper and Moussa dissertation reference 59. Standalone proceedings paper not retrieved. Technical implementation claims are also cited to and checked against Moussa dissertation Chapter 5 (especially sections 5.1–5.3), not inferred solely from the program title.
+
+Moussa (2024), Methods for Efficient Computation of Neutron Multiplicity Distributions and SNM Sample Characterization.
+https://digitalrepository.unm.edu/ne_etds/134/
+Local paper: literature_library/papers/moussa2024_dissertation.pdf.
+Chapter 5 checked for leakage boundary response, intrinsic source statistics, raw/factorial conversion and first four raw moments. Do not mistake the 2021 point-model conference paper for the 2023 leakage-transport implementation paper.
+
+Abbott, Moussa, Ortega, Panter, Bogetic (2026), A Preliminary Set of Numerical Experiments for the Verification and Validation of the Neutron Count Moments Implementation in PARTISN.
+https://zenodo.org/records/20803815
+DOI 10.5281/zenodo.20803815. PHYSOR 2026, paper 373, Torino, April 19–23; publisher Politecnico di Torino. Public record verified title, author order and publication identity. Local /Users/cadeabbott/Downloads/PHYSOR_cabbott_final.pdf read for the three numerical experiments, spherical geometry, PTRAC timestamp binning and gate dependence. Published PDF download was inaccessible through the web tool; technical summary relies on the local final manuscript. No numerical performance or agreement result from it is restated as an FNS result.
+
+Remaining references for later sections: exact nuclear-data processing, source-data evaluation, and the author's M&C hybrid paper. The former visible 'References to Complete' drafting block was moved out of the paper; methods/results outlines otherwise remain.

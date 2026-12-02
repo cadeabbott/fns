@@ -1,0 +1,1 @@
+case_id,status,input_sha256,coarse_mesh_profile,im,jm,km,it,jt,kt,total_cells,energy_groups,library_id,quadrature_family,quadrature_order,direction_count,isct,epsi,epso,iitl,oitm,keff,reference_case_id,delta_k_pcm,residual,cap_hits,setup_s,transport_s,wall_s,core_hours,ranks,threads,code_build,hardware

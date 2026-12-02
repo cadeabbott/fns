@@ -1,0 +1,72 @@
+% Compile: tectonic fns_report.tex
+% Alternative: pdflatex; bibtex; pdflatex; pdflatex (see README.txt).
+% Official ANS anstrans.cls and ans.bst are included, unchanged.
+\documentclass{anstrans}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{balance}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\raggedbottom
+% Preserve the ANS heading styles with a three-level section hierarchy.
+\makeatletter
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}
+  {-\baselineskip}{.75\baselineskip}{\reset@font\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{0pt}
+  {-.75\baselineskip}{.5\baselineskip}{\reset@font\itshape}}
+\makeatother
+\setlist[itemize]{leftmargin=1.15em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.4em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\newcommand{\keff}{\ensuremath{k_{\mathrm{eff}}}}
+\newcommand{\TBD}{\textit{TBD}}
+\newcommand{\deliverable}[1]{\par\noindent\textbf{Planned evidence.} #1\par}
+\newcommand{\draftnote}[1]{\par\noindent\textit{Drafting note: #1}\par}
+\newcommand{\placeholder}[2]{%
+  \fbox{\parbox[c][#1][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering #2}}}
+\title{Deterministic Modeling and Leakage Moments of the Flexible Neutron Source}
+% Author names corrected by the user.
+\author{Cade Abbott\textsuperscript{1}, Austin Williams\textsuperscript{1}, Jawad Moussa\textsuperscript{2}, and Sandra Bogetic\textsuperscript{1}}
+\institute{\textsuperscript{1}Department of Nuclear Engineering, University of Tennessee, Knoxville, Tennessee, USA\\
+\textsuperscript{2}Los Alamos National Laboratory, Los Alamos, New Mexico, USA}
+% Add the corresponding author's verified email with \email{...} when ready.
+\hypersetup{pdftitle={FNS Conference Paper},
+  pdfauthor={Cade Abbott; Austin Williams; Jawad Moussa; Sandra Bogetic}}
+\begin{document}
+% anstrans automatically makes the title; do not call \maketitle again.
+\section{Abstract}
+This work develops a deterministic representation of the Flexible Neutron
+Source (FNS) for comparison with Monte Carlo neutron transport calculations.
+An existing MCNP model provides the starting geometry. The paper describes
+the replacement of cylindrical fuel elements with square representations,
+the reduction of the surrounding computational domain, and the construction
+of a Cartesian mesh for PARTISN. A staged comparison is organized to assess
+the effects of these changes on the effective multiplication factor before
+comparing the two transport methods on the same reduced geometry. The
+assessment includes nuclear-data consistency, resonance self-shielding,
+thermal upscattering, spatial and energy resolution, and angular quadrature.
+The leakage comparison concerns time-gated leakage-neutron count
+moments driven by intrinsic uranium spontaneous fission, initially at one
+gate duration. Numerical-control studies examine the effects of time
+stepping, convergence tolerances, and iteration limits on those moments and
+on runtime. Future work extends the study to three-dimensional sensitivity
+and uncertainty calculations, an external interrogation source, physical
+measurements, and a hybrid deterministic--Monte Carlo detector-response
+calculation.
+
+\input{sections/01_introduction_model}
+\input{sections/02_eigenvalue}
+\input{sections/03_moments}
+\input{sections/04_future_conclusions}
+\nobalance
+\input{sections/appendix_materials}
+
+\clearpage
+\setcounter{secnumdepth}{-2}
+\balance
+\bibliographystyle{ans}
+\bibliography{references}
+\end{document}

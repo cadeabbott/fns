@@ -1,0 +1,26 @@
+{
+  "status": "requires_keff_selection_and_local_moment_setup",
+  "base_selection": "../../keff/selected_model/selection.json",
+  "checkpoint_gate_shakes": 1000,
+  "count_definition": "stationary_window_leakage",
+  "efact_values": [
+    0.5,
+    1.0
+  ],
+  "maximum_time_step_shakes_values": null,
+  "inner_iteration_cap_values": null,
+  "outer_iteration_cap_values": null,
+  "convergence_tolerance_values": null,
+  "installed_card_names": {
+    "maximum_time_step": null,
+    "inner_cap": null,
+    "outer_cap": null,
+    "tolerances": null
+  },
+  "reference_case_id": null,
+  "acceptance_criteria": null,
+  "warmup_shakes": null,
+  "source_definition_file": null,
+  "design": "control_studies_plus_joint_confirmation",
+  "scheduler_resources": null
+}

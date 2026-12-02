@@ -1,0 +1,33 @@
+{
+  "created": "2026-12-02",
+  "templates": [
+    {
+      "model_id": "M0",
+      "path": "templates/mcnp/m0_original/input.inp",
+      "sha256": "198d6459d02f13df8f187c71e2e68b6b2f6aff27cba5e1b1d6876a49656132b7",
+      "description": "Byte-identical original cylindrical MCNP reference supplied by Austin Williams."
+    },
+    {
+      "model_id": "M1",
+      "path": "templates/mcnp/m1_homogenized/input.inp",
+      "sha256": "c8cd1fc1692ef6f6fd424cd5e3a5abc83c67f12a093f106f3f988aecc59fd9a4",
+      "description": "Byte-identical local homogenized full MCNP model."
+    },
+    {
+      "model_id": "M2",
+      "path": "templates/mcnp/m2_reduced/input.inp",
+      "sha256": "cb5fc01cc3c887ded504fdf74d2582b619fce1baaa268dbebd126b03bc65b81f",
+      "description": "Byte-identical report reduced model with 30.48 cm concrete pedestal."
+    },
+    {
+      "model_id": "D2",
+      "path": "templates/partisn/d2_reduced/input.inp",
+      "sha256": "6e8c9c378fdbb852844bd2d257999e796e1f7db451f2e2fde49f2830d78cdec9",
+      "description": "New pedestal-matched candidate; data binding required; no transport run."
+    }
+  ],
+  "original_inputs_modified": false,
+  "geometry_builder": "tools/build_partisn_template.py",
+  "geometry_checker": "tools/verify_geometry.py",
+  "results_included": false
+}

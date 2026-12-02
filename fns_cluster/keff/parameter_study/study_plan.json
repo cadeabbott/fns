@@ -1,0 +1,40 @@
+{
+  "status": "design_pending_local_configuration",
+  "source_template": "../../templates/partisn/d2_reduced/input.inp",
+  "candidate_energy_groups": [
+    30,
+    250,
+    618
+  ],
+  "candidate_quadrature_orders": [
+    4,
+    8,
+    16
+  ],
+  "coarse_mesh_profiles": [
+    "exact_material_interfaces",
+    "interface_preserving_refinement"
+  ],
+  "fine_mesh_profiles": [
+    "one_per_coarse",
+    "target_1_cm",
+    "target_0.5_cm"
+  ],
+  "design": "one_factor_studies_plus_combined_refinement",
+  "library_by_group_count": {
+    "30": null,
+    "250": null,
+    "618": null
+  },
+  "quadrature_family": null,
+  "keff_acceptance_pcm": null,
+  "reference_case_id": null,
+  "pilot_case_id": null,
+  "run_limit": null,
+  "scheduler_resources": null,
+  "preferred_candidate": {
+    "energy_groups": 30,
+    "mesh": "one_per_coarse",
+    "status": "unselected"
+  }
+}

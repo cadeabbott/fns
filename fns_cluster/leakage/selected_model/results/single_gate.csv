@@ -1,0 +1,1 @@
+code,case_id,status,input_sha256,gate_shakes,F1,F2,variance,Y,se_F1,se_F2,cov_F1_F2,se_Y,analysis_duration_shakes,gate_count,setup_s,transport_s,ptrac_io_s,postprocess_s,wall_s,core_hours

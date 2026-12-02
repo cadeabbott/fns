@@ -1,0 +1,13 @@
+{
+  "status": "awaiting_single_gate_acceptance",
+  "checkpoint_selection": "../selection.json",
+  "base_partisn_case": "../partisn_single_gate",
+  "master_mcnp_run": "../mcnp_master",
+  "gate_times_shakes": null,
+  "include_checkpoint_gate_shakes": 1000,
+  "gate_units": "shake",
+  "seconds_per_shake": 1e-08,
+  "gate_endpoint_rule": null,
+  "uncertainty_method": null,
+  "output": "../results/profile.csv"
+}

@@ -1,0 +1,126 @@
+INTERNAL AI HANDOFF: FNS CONFERENCE-PAPER CALCULATIONS
+
+Objective
+Populate a conference paper with (1) an eigenvalue discretization/cost study
+and final M0/M1/M2/D2 comparison, and (2) a leakage-control/cost study followed
+by matched moments and, when supported, a Feynman-Y profile. Do not invent
+results or select a case solely because it was the initial candidate.
+
+Models and geometry
+M0 = original MCNP cylinders; M1 = homogeneous U-Al prisms in full domain;
+M2 = reduced M1; D2 = Cartesian deterministic representation of M2.
+M2/D2 retain the steel shield, 7.62 cm steel base, 30.48 cm concrete pedestal,
+all 75 cassettes and 2360 fuel elements, internal air and access channels.
+The lower concrete floor and external room air are excluded.
+Bounds in cm: x [-29.67,116.03], y [-39.37,116.03], z [-29.67,110.95].
+y is vertical. All six external boundaries are vacuum.
+
+Stage 1: local setup and eigenvalue parameter study
+Read templates/partisn/d2_reduced/config.json and the geometry check. Bind the
+30-group self-shielded library and verify thermal upscatter, thermal scattering,
+ENDF/B-VIII revision, temperatures, group boundaries and nuclide aliases.
+A '.00c' suffix or library name alone does not establish data consistency.
+Do not change only NGROUP while retaining an incompatible library.
+Inspect the installed PARTISN manual/build for all input-card semantics.
+
+Implement scripts in keff/parameter_study/scripts/ to generate isolated cases
+from study_plan.json, write a manifest with actual settings, submit using the
+local scheduler, collect keff/convergence/runtime, and produce comparison plots.
+Start with a small input-reading/transport pilot before scaling the case grid.
+Keep cases immutable after execution; reruns receive new run IDs/directories.
+No existing case/result should be silently overwritten by regeneration.
+Use one-factor studies plus a combined refinement check; include both coarse
+mesh layouts and fine subdivisions. Geometry-preserving coarse refinements
+must retain every material interface. Dropping an interface changes the
+physical representation and is a separate model-approximation study.
+Compare energy groups only using suitable matching data; record processing
+changes separately from resolution changes.
+
+Stage 2: select and freeze eigenvalue configuration
+The author's initial candidate is a 30-group coarse mesh because of runtime.
+Treat that preference as a candidate until the actual convergence/cost evidence
+is reviewed. Record acceptance tolerances and a rationale in selection.json.
+Promote the actual chosen input, settings, input hash and run ID to
+keff/selected_model/partisn/. Do not just change the label on the seed.
+Run the M0, M1 and M2 MCNP inputs there and produce the final four-model table.
+Report MCNP sampling standard uncertainties; use N/A for deterministic sampling
+uncertainty, not zero total uncertainty. Record discretization/iteration evidence
+separately; 3-D nuclear-data sensitivity/uncertainty analysis remains future work.
+Record Delta k = 1e5*(kA-kB), in pcm; this is a difference in k, not reactivity.
+The frozen D2 model supplies the geometry/materials/groups/quadrature/mesh for
+both leakage directories. Changing it later requires a new selection record.
+
+Stage 3: leakage parameter study at 1000 shakes
+Use a stationary-window count definition at T=1000 shakes = 10 microseconds.
+Document a sufficient warm-up interval and count gates wholly inside the
+stationary analysis window. If a transient/isolated-chain response is used
+instead, revise BOTH codes and the paper consistently; do not mix definitions.
+Use only intrinsic uranium spontaneous fission, no AmBe/interrogation source.
+Derive the SF event rate from the actual isotopic inventory and chosen decay
+and SF-branch data; distinguish fission events from emitted neutron rate.
+Preserve correlated neutrons from each SF and induced-fission event. Record
+multiplicity, spectrum and prompt/delayed conventions in both codes.
+
+Implement the leakage parameter-study scripts. Vary EFACT in {0.5,1}, maximum
+time step (user's delta-max), inner/outer iteration caps and tolerances. Verify
+exact card names and units on the installed code; do not equate EFACT with a
+Crank-Nicolson weighting factor without documentation. Record actual step
+history, residuals, termination, cap hits and steps advanced at a cap. Compare
+against a tighter/time-refined reference at the SAME gate and source definition.
+A faster cap-limited run is not automatically an acceptable selected run.
+Check at least one spatial/angular/energy refinement for the count moments;
+keff convergence does not prove moment convergence.
+
+Stage 4: matched one-gate checkpoint
+Build leakage/selected_model/mcnp_master/input.inp from M2, replacing eigenvalue
+controls with an analog SF source and the installed PTRAC leakage-event setup.
+No ready-to-run leakage source deck is supplied here. Verify outward crossings
+of the outer boundary, event/history IDs, timestamps, unit weights, and complete
+secondary-chain recording. Filter the actual supported PTRAC schema; do not
+count every surface crossing as leakage. Validate source sampling in a short
+pilot before committing to a long acquisition. Count empty gates as well.
+Store the large PTRAC file in raw/ or scratch and record its location/hash.
+
+Promote the chosen moment settings to partisn_single_gate/ and evaluate the
+1000-shake case. Compare first and second moments with MCNP and propagate
+moment covariance into uncertainty in Y. Definitions:
+  F1 = E[N], F2 = E[N(N-1)], Var(N) = F2+F1-F1^2,
+  Y = Var(N)/F1 - 1 = F2/F1-F1, for F1>0.
+For raw second moment M2raw, F2=M2raw-F1; if an output is divided by 2!, undo
+that convention explicitly. Record the code's raw outputs as well as conversions.
+If differences are unresolved, retain diagnostic cases and investigate them;
+do not promote a successful status by assumption.
+
+Stage 5: unified moments and Feynman-Y profile
+After the 1000-shake checkpoint is acceptable, generate one PARTISN case per
+requested gate under selected_model/partisn_feynman_y/cases/. The profile script
+must read the SAME master MCNP acquisition and the actual PARTISN outputs.
+Record any gate-specific setting changes. Re-bin the MCNP analysis interval for
+each gate without truncating away empty bins; document endpoint/remainder rules.
+Gate estimates from one acquisition are correlated. Use justified batching or
+independent repeats for statistical errors. Reuse an existing PARTISN checkpoint
+only if every input setting and source/gate definition matches.
+Produce a unified F1(T), F2(T), Y(T) comparison and discrepancy plots. Agreement
+at 1000 shakes alone does not establish agreement across all gates. Similar
+relative errors in F1 and F2 do not guarantee small Y error because Y involves
+subtraction; compare Y and its covariance-derived uncertainty explicitly.
+The paper may show the 1000-shake point as a representative row within this
+combined result; a separate third results section for the profile is unnecessary.
+
+Timing and paper handoff
+Record hardware, code build, ranks/threads, wall time and allocated core-hours,
+setup/transport/PTRAC/postprocessing phases, failures and repeat timing if used.
+For the full profile charge the master MCNP transport ONCE plus all processing;
+charge all required PARTISN gate solves, reporting summed core-hours and elapsed
+wall time if parallelized. Keep exploratory tuning cost separate from production
+cost, and state exclusions. Do not claim speedup for differing accuracy targets.
+
+Copy only finished table/figure artifacts into the sibling paper/generated/
+folders and replace the LaTeX results outlines with evidence-based prose. Use
+paper/HANDOFF.txt for section/file mappings. Selection JSONs must name the run
+IDs/input hashes behind every final result.
+
+Future extension
+Measurement and external detector response form a later journal-paper extension:
+AmBe source, experiment, full-fidelity MCNP reference, and PARTISN leakage-to-MCNP
+detector hybrid. Keep this separate from the present unit-efficiency leakage study.

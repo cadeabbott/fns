@@ -1,0 +1,19 @@
+# Local repository hygiene only; no remote is configured.
+__pycache__/
+*.py[cod]
+.venv/
+**/raw/**
+**/scratch/**
+**/restart/**
+**/outp
+**/runtpe
+**/mctal
+**/meshtal
+**/ptrac*
+**/*.h5
+**/*.hdf5
+**/*.bin
+**/*.npy
+**/*.npz
+**/slurm-*.out
+# Keep case metadata, selected inputs, small CSV summaries and publication plots.

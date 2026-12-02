@@ -1,0 +1,23 @@
+{
+  "status": "candidate_not_selected",
+  "energy_groups": 30,
+  "quadrature_order": 8,
+  "quadrature_family": "verify_local_default_or_set_block_1_extra",
+  "mesh": {
+    "one_fine_cell_per_coarse_interval": true,
+    "target_fine_width_cm": 1.0,
+    "refinement_level": 1
+  },
+  "block_1_extra": "/ Candidate only: verify quadrature family on the installed build.",
+  "block_2_extra": "",
+  "block_3": "lib=ndilib\nsfsrc=1\nlibname=__LOCAL_30G_SELF_SHIELDED_LIBRARY__",
+  "block_4_extra": "",
+  "block_5": "ievt=1 ith=0\nibl=0 ibr=0 ibb=0 ibt=0 ibfrnt=0 ibback=0\niitl=1000\noitm=1000\nisct=4\nepsi=1.0e-6\nepso=1.0e-6",
+  "nuclide_names": {},
+  "transport_ready": false,
+  "pending_local_setup": [
+    "Bind correct 30-group library and isotope identifiers",
+    "Verify self-shielding, evaluation revision, thermal scattering, and upscatter",
+    "Verify solver cards/quadrature against installed PARTISN build"
+  ]
+}

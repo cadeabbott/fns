@@ -1,0 +1,67 @@
+FNS PAPER HANDOFF TO THE INTERNAL WORKSPACE
+
+This is a self-contained LaTeX source package: fns_report.tex, the unchanged
+ANS class/style, bibliography, section files and generated geometry figures.
+No proprietary transport results are included. Unzip into paper/ alongside the
+separately supplied fns_cluster/ directory. Build with ./build.sh or the commands
+in README.txt. Compilation does not require the original local workspace.
+
+The Abstract, Introduction, Background and Geometry Preparation are drafted.
+Nuclear Data and Numerical Methods, results, discussion and future-work material
+still contain outlines and TBD tables. Fill them with actual internal evidence;
+then revise the abstract/conclusions to match the findings. Do not treat the
+30-group coarse candidate as an already demonstrated selected model.
+
+RESULTS STRUCTURE AND INPUT MAPPINGS
+sections/02_eigenvalue.tex:
+  Discretization Study and Computational Cost
+    <- ../fns_cluster/keff/parameter_study/results/ and plots/
+  Selected Deterministic Configuration
+    <- ../fns_cluster/keff/selected_model/selection.json and partisn/
+  Final Eigenvalue Comparison and Runtime
+    <- ../fns_cluster/keff/selected_model/results/comparison.csv
+    Four models: MCNP M0/M1/M2 and selected PARTISN D2.
+
+sections/03_moments.tex:
+  Leakage-Count Moment Methods (definitions and actual source/solver setup)
+  Leakage-Moment Results and Runtime
+    Time-Stepping and Convergence Study
+      <- ../fns_cluster/leakage/parameter_study/results/ and plots/
+    Selected Controls and Matched Leakage Statistics
+      <- ../fns_cluster/leakage/selected_model/selection.json
+      <- results/single_gate.csv and results/profile.csv under that directory
+    Computational Cost of the Matched Comparison
+      <- selected_model run metadata and phase-resolved timing
+
+The 1000-shake check is the first validation checkpoint. When a profile is
+supported, present moments and Feynman-Y together; do not add a redundant third
+results section. One master MCNP acquisition feeds all gates. Propagate moment
+covariance into Y uncertainty and compare Y explicitly. An initial agreement is
+not evidence for uncomputed gates. Runtime for a profile counts MCNP transport
+once and all necessary PARTISN gate solves, plus the relevant processing.
+
+Use generated/keff/ and generated/leakage/ for finalized figure/table artifacts.
+These directories are currently empty except for README files. Add explicit
+\input and \includegraphics calls only when the corresponding artifacts exist.
+Keep input/run IDs and hashes in the cluster calculation archive.
+
+MODEL VERSION
+M2 and D2 include a 30.48 cm concrete pedestal below the 7.62 cm steel base;
+they do not include the lower concrete floor. The new D2 template is supplied
+in fns_cluster/templates/partisn/d2_reduced/ and has passed geometry/material
+checks only. Local library binding and solver checks are still required.
+The standalone model_audit/prepare_geometry.py records the original rendering
+workflow and expects the earlier workspace layout for optional regeneration.
+It is not needed for compilation. Use the cluster package's self-contained
+geometry builder/checker for new calculation templates.
+
+LITERATURE
+References for the Background are populated and source checks are retained in
+model_audit/background_sources.txt. Verify the actual calculation's code build,
+library/processing, source data and future hybrid-method citations when those
+sections are written. Keep author's conference paper identity as PHYSOR 2026.
+
+AUTHORS
+Cade Abbott (UT), Austin Williams (UT), Jawad Moussa (LANL), Sandra Bogetic (UT).
+Do not transfer the clearance statement or acknowledgments of a different paper
+to this one. Nothing in this package has been submitted or sent to a collaborator.

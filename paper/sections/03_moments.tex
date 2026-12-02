@@ -1,0 +1,151 @@
+\section{Leakage-Count Moment Methods}
+\subsection{Common Source, Boundary, and Time Gate}
+\begin{itemize}
+\item Use M2 and D2 with the same physical leakage surface and no external
+interrogation source. Define a count as an escaping neutron crossing the
+outer boundary outward, with unit counting efficiency and no detector
+response weighting. Specify whether escape is terminal and how recrossings
+would be handled if the implementation permits them.
+\item Use the intrinsic spontaneous-fission source associated with uranium
+in the modeled FNS. Document the isotope contributions, spatial source
+distribution, event rate, emission spectrum, and multiplicity distribution.
+Distinguish fission events per second from emitted neutrons per second.
+\item State the induced-fission multiplicity treatment and prompt/delayed
+neutron conventions used in both calculations. Higher count moments require
+consistent source correlations, not just equal average source strengths.
+\item Begin with the proposed gate duration
+$T=1000$ shakes $=10^{-5}\,\mathrm{s}=10\,\mu\mathrm{s}$.
+Define whether the comparison uses stationary counts in a time window or
+counts from an isolated initiating event, and make both codes implement
+the same definition. Describe initialization and pre-gate history treatment.
+\end{itemize}
+
+\subsection{Moment Definitions and Normalization}
+Let $N_T$ be the number of leakage counts in a gate of duration $T$.
+Use explicit definitions so that raw, factorial, and factorial-divided-by-
+factorial conventions cannot be confused:
+\begin{align}
+F_1(T)&=\mathbb{E}[N_T],\\
+F_2(T)&=\mathbb{E}[N_T(N_T-1)],\\
+\operatorname{Var}(N_T)&=F_2(T)+F_1(T)-F_1(T)^2.
+\end{align}
+For $F_1(T)>0$, the corresponding variance-to-mean excess is
+\begin{equation}
+Y(T)=\frac{\operatorname{Var}(N_T)}{F_1(T)}-1
+    =\frac{F_2(T)}{F_1(T)}-F_1(T).
+\end{equation}
+If the code reports $\mathbb{E}[N_T(N_T-1)]/2$, convert it to $F_2$ before
+applying these equations. Document every conversion from per-source-event
+responses to physical time-gate statistics. One gate duration provides one
+point, not a Feynman-$Y$ profile.
+
+\subsection{MCNP and PARTISN Calculation Paths}
+\begin{itemize}
+\item \textbf{MCNP:} describe the analog leakage-event calculation, PTRAC
+records used, source-event timing, and gate construction. Identify the
+postprocessing implementation and how event histories and correlations
+are preserved. State history/gate counts and acquisition duration.
+\item Document statistical uncertainty for each reported moment. Check
+dependence between gates; use independent realizations or an appropriate
+batching method when estimating uncertainty. Propagate moment covariance
+when reporting uncertainty in $Y$.
+\item \textbf{PARTISN:} describe the actual leakage-moment formulation,
+response boundary condition, source normalization, time evolution, and
+mapping of solver outputs to $F_1$ and $F_2$. Cite the implementation or
+method reference used in the internal writeup.
+\item Explain why the eigenvalue runs and intrinsic-source moment runs
+answer different questions, even though they share the same material model.
+\end{itemize}
+
+\section{Leakage-Moment Results and Runtime}
+\subsection{Time-Stepping and Convergence Study}
+Use the selected eigenvalue configuration as the spatial, angular, and
+energy model. At the initial gate of $T=1000$ shakes, assess the moment
+solver's numerical controls and their effect on both accuracy and runtime.
+\begin{itemize}
+\item Compare \texttt{EFACT}=0.5 and 1 for the implemented
+Crank--Nicolson-based routine. Document its relationship to the time-step
+sequence for the code build used.
+\item Vary the maximum allowed time step, inner and outer iteration caps,
+and convergence tolerances. Record the actual time-step range and count,
+achieved residuals, cap hits, and any steps advanced after reaching a cap.
+\item Compare each moment and $Y$ against a tighter-convergence,
+time-refined reference at the same gate and source definition. Distinguish
+fully converged, cap-limited, incomplete, and failed cases.
+\item Check moment sensitivity to additional spatial, energy, or angular
+refinement; eigenvalue convergence alone does not establish count-moment
+convergence.
+\end{itemize}
+\deliverable{A control-study table and moment-error-versus-runtime plots,
+including \texttt{EFACT}, maximum time step, tolerances, caps, cap-hit counts,
+$F_1$, $F_2$, $Y$, and computational cost.}
+
+\subsection{Selected Controls and Matched Leakage Statistics}
+Choose the time-stepping and convergence settings using the preceding
+accuracy/cost study. Report the settings and their selection rationale.
+First evaluate the matched MCNP/PARTISN count moments at $T=1000$ shakes
+using the same source, leakage boundary, and counting convention. Compare
+$F_1$, $F_2$, and the derived $Y$, including MCNP statistical uncertainty
+and deterministic convergence evidence.
+
+\begin{table}[htbp]
+\caption{Matched Leakage Statistics at $T=1000$ Shakes ($10\,\mu\mathrm{s}$)}
+\label{tab:moments}
+\centering\small
+\begin{tabular}{lll}
+\toprule
+Quantity & MCNP M2 & PARTISN D2\\
+\midrule
+$F_1$ & \TBD\ with $1\sigma$ & \TBD\\
+$F_2$ & \TBD\ with $1\sigma$ & \TBD\\
+$Y$ & \TBD\ with $1\sigma$ & \TBD\\
+Wall time & \TBD & \TBD\\
+Core-hours & \TBD & \TBD\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+If the single-gate check supports extending the calculation, use the selected
+PARTISN settings across a set of gate durations and re-bin the same master
+MCNP acquisition for those gates. Present $F_1(T)$, $F_2(T)$, and $Y(T)$
+together as one leakage-statistics comparison. Table~\ref{tab:moments}
+can then provide a representative point within the profile, rather than a
+separate result. Compare $Y$ explicitly: its dependence on a difference of
+moment terms can amplify discrepancies even when the individual moments
+appear close. Include moment covariance in MCNP uncertainty propagation
+and account for correlated gate estimates from a common acquisition.
+
+\deliverable{Selected-control settings, the initial matched-gate check,
+and, when supported, combined moment and Feynman-$Y$ panels with discrepancy
+plots. If the initial comparison remains unresolved, present the supported
+single-gate findings and defer the profile. No agreement at other gates is
+inferred from the initial point.}
+
+\subsection{Computational Cost of the Matched Comparison}
+For MCNP, report transport, PTRAC writing, and postprocessing costs. For
+PARTISN, report setup, moment solves, and postprocessing. Compare costs at
+stated accuracy targets in the same observable, distinguishing production
+cost from the exploratory parameter study.
+
+For a complete gate profile, charge the master MCNP acquisition once,
+plus processing for all gates. Compare this with the cost of all required
+PARTISN gate calculations. Report summed core-hours and elapsed wall time
+when separate gate cases run concurrently. Avoid counting the same MCNP
+transport repeatedly for each gate or presenting a single PARTISN gate's
+runtime as the cost of the entire profile.
+\deliverable{A runtime summary for the single-gate comparison and, if
+computed, the complete profile, with consistent phase and resource accounting.}
+
+\section{Discussion}
+\begin{itemize}
+\item Identify which conclusions the geometry and eigenvalue comparisons
+support, and which require independent moment evidence.
+\item Distinguish observed geometry effects, data differences, numerical
+errors, and Monte Carlo uncertainty. A discrepancy should be reported with
+its unresolved causes, not explained solely by a coincident \keff\ match.
+\item State the limitations of leakage counts as a surrogate for an
+external detector response. Trimming that preserves \keff\ may still
+change escape, return, and timing behavior.
+\item Summarize the accuracy/cost tradeoff demonstrated by the actual
+runs, including any inconclusive or nonconverged cases.
+\end{itemize}
