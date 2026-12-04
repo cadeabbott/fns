@@ -1,40 +1,29 @@
 {
-  "status": "design_pending_local_configuration",
-  "source_template": "../../templates/partisn/d2_reduced/input.inp",
-  "candidate_energy_groups": [
-    30,
-    250,
-    618
+  "status": "generated_not_run",
+  "design": "full_factorial",
+  "mesh_profiles": [
+    "coarse",
+    "medium",
+    "fine"
   ],
-  "candidate_quadrature_orders": [
-    4,
+  "energy_groups": [
+    30,
+    70,
+    250
+  ],
+  "quadrature_orders": [
     8,
     16
   ],
-  "coarse_mesh_profiles": [
-    "exact_material_interfaces",
-    "interface_preserving_refinement"
-  ],
-  "fine_mesh_profiles": [
-    "one_per_coarse",
-    "target_1_cm",
-    "target_0.5_cm"
-  ],
-  "design": "one_factor_studies_plus_combined_refinement",
-  "library_by_group_count": {
-    "30": null,
-    "250": null,
-    "618": null
+  "max_fine_cells_exclusive": 1000000,
+  "mesh_rule": {
+    "medium_max_width_cm": 5.08,
+    "fine_max_width_cm": 2.54,
+    "fine_split_full_fuel_transverse_intervals": true
   },
-  "quadrature_family": null,
-  "keff_acceptance_pcm": null,
-  "reference_case_id": null,
-  "pilot_case_id": null,
-  "run_limit": null,
-  "scheduler_resources": null,
-  "preferred_candidate": {
-    "energy_groups": 30,
-    "mesh": "one_per_coarse",
-    "status": "unselected"
-  }
+  "reference_case_id": "fine_g250_s16",
+  "reference_meaning": "comparison anchor only; not exact or selected",
+  "template_config": "../../templates/partisn/d2_reduced/config.json",
+  "solver_tolerances": "EPSI and EPSO omitted; installed defaults apply",
+  "selected_case_id": null
 }

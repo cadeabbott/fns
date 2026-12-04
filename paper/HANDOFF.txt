@@ -49,7 +49,9 @@ MODEL VERSION
 M2 and D2 include a 30.48 cm concrete pedestal below the 7.62 cm steel base;
 they do not include the lower concrete floor. The new D2 template is supplied
 in fns_cluster/templates/partisn/d2_reduced/ and has passed geometry/material
-checks only. Local library binding and solver checks are still required.
+checks only. The user-supplied endf8_ss library binding is configured; local availability
+and solver checks remain required. The 18-case eigenvalue workflow is now
+implemented in fns_cluster/keff/parameter_study/README.txt.
 The standalone model_audit/prepare_geometry.py records the original rendering
 workflow and expects the earlier workspace layout for optional regeneration.
 It is not needed for compilation. Use the cluster package's self-contained

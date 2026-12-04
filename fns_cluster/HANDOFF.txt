@@ -15,26 +15,22 @@ The lower concrete floor and external room air are excluded.
 Bounds in cm: x [-29.67,116.03], y [-39.37,116.03], z [-29.67,110.95].
 y is vertical. All six external boundaries are vacuum.
 
-Stage 1: local setup and eigenvalue parameter study
-Read templates/partisn/d2_reduced/config.json and the geometry check. Bind the
-30-group self-shielded library and verify thermal upscatter, thermal scattering,
-ENDF/B-VIII revision, temperatures, group boundaries and nuclide aliases.
-A '.00c' suffix or library name alone does not establish data consistency.
-Do not change only NGROUP while retaining an incompatible library.
-Inspect the installed PARTISN manual/build for all input-card semantics.
-
-Implement scripts in keff/parameter_study/scripts/ to generate isolated cases
-from study_plan.json, write a manifest with actual settings, submit using the
-local scheduler, collect keff/convergence/runtime, and produce comparison plots.
-Start with a small input-reading/transport pilot before scaling the case grid.
-Keep cases immutable after execution; reruns receive new run IDs/directories.
-No existing case/result should be silently overwritten by regeneration.
-Use one-factor studies plus a combined refinement check; include both coarse
-mesh layouts and fine subdivisions. Geometry-preserving coarse refinements
-must retain every material interface. Dropping an interface changes the
-physical representation and is a separate model-approximation study.
-Compare energy groups only using suitable matching data; record processing
-changes separately from resolution changes.
+Stage 1: run the supplied eigenvalue study
+The 18-case full-factorial generator, inputs, Slurm launch/collection workflow,
+postprocessor and mesh previews are implemented under keff/parameter_study/.
+Read that directory's README.txt for exact commands and current limitations.
+Meshes: coarse 168981, medium 308385, fine 849873 cells; groups 30/70/250;
+ISN 8/16. Coarse material interfaces are unchanged. EPSI/EPSO are omitted.
+The user supplied endf8_ss with SSHIELD=1, FISSNEUT=1 and GENDIR at
+/usr/projects/data/nuclear/ndi/special/endf8_ss/gendir.ss.
+Verify that the installed data supports each group structure, isotope alias,
+thermal scattering and upscatter. Use the executable fns_cluster/partisn_ln.
+The request is 112 ranks on one node, 8 hours, 64G. Account/partition are optional
+site-specific settings; module loads go in slurm/site_env.sh.
+First run the pilot and validate the output marker, convergence, code defaults,
+MPI launch, and resource use. Then run the remaining cases and collect results.
+The postprocessor produces differences and exploratory plots, not a formal
+uncertainty estimate. Investigate every failure or unverified convergence flag.
 
 Stage 2: select and freeze eigenvalue configuration
 The author's initial candidate is a 30-group coarse mesh because of runtime.
@@ -50,7 +46,12 @@ Record Delta k = 1e5*(kA-kB), in pcm; this is a difference in k, not reactivity.
 The frozen D2 model supplies the geometry/materials/groups/quadrature/mesh for
 both leakage directories. Changing it later requires a new selection record.
 
-Stage 3: leakage parameter study at 1000 shakes
+Stage 3: leakage parameter study at 1000 shakes (deferred)
+User-supplied controls are saved verbatim in leakage/block5_reference.txt,
+with the common library binding in leakage/library_reference.txt. Do not
+generate leakage decks until the k-effective discretization is selected.
+The saved timeline is 0 to 101000 shakes, with a 1000-shake final gate.
+
 Use a stationary-window count definition at T=1000 shakes = 10 microseconds.
 Document a sufficient warm-up interval and count gates wholly inside the
 stationary analysis window. If a transient/isolated-chain response is used

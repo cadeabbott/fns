@@ -7457,8 +7457,10 @@ zones=
 T
 / BLOCK 3: confirm installed data and isotope names
 lib=ndilib
-sfsrc=1
-libname=__LOCAL_30G_SELF_SHIELDED_LIBRARY__
+gendir="/usr/projects/data/nuclear/ndi/special/endf8_ss/gendir.ss"
+libname=endf8_ss
+sshield=1
+fissneut=1
 T
 / BLOCK 4: normalized MCNP weight fractions; densities in g/cm3
 matspec=wtfrac
@@ -7521,6 +7523,4 @@ ibl=0 ibr=0 ibb=0 ibt=0 ibfrnt=0 ibback=0
 iitl=1000
 oitm=1000
 isct=4
-epsi=1.0e-6
-epso=1.0e-6
 T

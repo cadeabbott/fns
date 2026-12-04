@@ -1,4 +1,3 @@
-IMPLEMENTATION DESTINATION
-Implement the Python tools described in the parent README and study/gate plan.
-No empty or pretend-working Python scripts are supplied. Save code and dependency
-versions with the study. Read parent plans before generating or submitting jobs.
+Implemented: generate.py, render_meshes.py, submit.py, run_case.py, collect.py.
+Use the parent README.txt for commands. parser_config.json is the local output
+format adapter; confirm it against the installed solver's pilot output.

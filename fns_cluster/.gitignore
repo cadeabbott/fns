@@ -1,4 +1,4 @@
-# Local repository hygiene only; no remote is configured.
+# Local repository hygiene; results remain in the approved environment.
 __pycache__/
 *.py[cod]
 .venv/
@@ -17,3 +17,6 @@ __pycache__/
 **/*.npz
 **/slurm-*.out
 # Keep case metadata, selected inputs, small CSV summaries and publication plots.
+
+/partisn_ln
+/keff/parameter_study/slurm/logs/

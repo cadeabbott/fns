@@ -1,5 +1,5 @@
 {
-  "status": "requires_keff_selection_and_local_moment_setup",
+  "status": "deferred_until_keff_selection",
   "base_selection": "../../keff/selected_model/selection.json",
   "checkpoint_gate_shakes": 1000,
   "count_definition": "stationary_window_leakage",
@@ -12,15 +12,22 @@
   "outer_iteration_cap_values": null,
   "convergence_tolerance_values": null,
   "installed_card_names": {
-    "maximum_time_step": null,
-    "inner_cap": null,
-    "outer_cap": null,
+    "maximum_time_step": "deltmax",
+    "iteration_caps": [
+      "iitl",
+      "iitm",
+      "jitm",
+      "oitm",
+      "kitm"
+    ],
     "tolerances": null
   },
   "reference_case_id": null,
   "acceptance_criteria": null,
-  "warmup_shakes": null,
+  "warmup_shakes": 100000,
   "source_definition_file": null,
   "design": "control_studies_plus_joint_confirmation",
-  "scheduler_resources": null
+  "scheduler_resources": null,
+  "block_5_reference": "../block5_reference.txt",
+  "library_reference": "../library_reference.txt"
 }

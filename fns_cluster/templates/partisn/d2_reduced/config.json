@@ -10,14 +10,15 @@
   },
   "block_1_extra": "/ Candidate only: verify quadrature family on the installed build.",
   "block_2_extra": "",
-  "block_3": "lib=ndilib\nsfsrc=1\nlibname=__LOCAL_30G_SELF_SHIELDED_LIBRARY__",
+  "block_3": "lib=ndilib\ngendir=\"/usr/projects/data/nuclear/ndi/special/endf8_ss/gendir.ss\"\nlibname=endf8_ss\nsshield=1\nfissneut=1",
   "block_4_extra": "",
-  "block_5": "ievt=1 ith=0\nibl=0 ibr=0 ibb=0 ibt=0 ibfrnt=0 ibback=0\niitl=1000\noitm=1000\nisct=4\nepsi=1.0e-6\nepso=1.0e-6",
+  "block_5": "ievt=1 ith=0\nibl=0 ibr=0 ibb=0 ibt=0 ibfrnt=0 ibback=0\niitl=1000\noitm=1000\nisct=4",
   "nuclide_names": {},
   "transport_ready": false,
   "pending_local_setup": [
-    "Bind correct 30-group library and isotope identifiers",
-    "Verify self-shielding, evaluation revision, thermal scattering, and upscatter",
-    "Verify solver cards/quadrature against installed PARTISN build"
-  ]
+    "Verify the installed library supplies each requested group structure and isotope identifier",
+    "Verify library thermal scattering/upscatter and installed solver defaults",
+    "Run pilot and inspect convergence and resource use"
+  ],
+  "library_binding": "user_supplied_2026-12-04"
 }

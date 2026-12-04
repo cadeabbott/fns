@@ -1,20 +1,17 @@
-D2 GEOMETRY/MATERIAL TEMPLATE — LOCAL DATA SETUP REQUIRED
-input.inp matches M2 and contains all six materials, including concrete.
-69 x 79 x 31 coarse intervals = 168981 cells with one fine cell per interval.
-30 groups, S8, ISCT=4, IITL=1000, OITM=1000, EPSI=EPSO=1e-6 are seed settings,
-not selected or validated performance settings. All external boundaries vacuum.
-LIBNAME=__LOCAL_30G_SELF_SHIELDED_LIBRARY__ is intentionally unresolved.
-Set a compatible library, isotope names and thermal/upscatter treatment locally.
-config.json is the generator configuration; do not just edit NGROUP in the deck.
-The internal model should verify exact installed-code card meanings before use.
+D2 EIGENVALUE REFERENCE TEMPLATE
 
-Reproduce into a new file from the package root:
-  python tools/build_partisn_template.py --output /your/new/case/input.inp
-Use --config to choose another configuration JSON. Existing outputs are refused
-unless --force is supplied. No solver is invoked. The converter is model-specific.
-Coarse planes retain material interfaces; fine counts can be generated from a
-nominal width by setting one_fine_cell_per_coarse_interval=false. Thin regions
-remain thinner than the nominal width. Separate coarse-layout studies need to
-be implemented internally without discarding physical material interfaces.
-  python tools/verify_geometry.py
-checks the canonical template. See provenance/d2_geometry_check.json.
+input.inp matches the reduced MCNP geometry and all six materials including
+concrete. Coarse dimensions: 69 x 79 x 31, or 168981 fine cells at one per
+coarse interval. Seed settings are 30 groups, S8, ISCT=4, IITL=1000, OITM=1000,
+IEVT=1, ITH=0 and vacuum boundaries. EPSI/EPSO are intentionally omitted.
+The user-supplied endf8_ss binding, GENDIR, SSHIELD=1 and FISSNEUT=1 are set
+in config.json and input.inp. Verify availability/group structure and aliases
+against the installed library; no transport has been performed here.
+
+Rebuild from fns_cluster/ into a new file:
+  python3 tools/build_partisn_template.py --output /your/new/input.inp
+Check the canonical geometry:
+  python3 tools/verify_geometry.py
+For the requested 18-case study use keff/parameter_study/scripts/generate.py.
+That generator implements the nested, cell-limited spatial profiles. The older
+builder's optional nominal-width mode is not the 18-case study definition.

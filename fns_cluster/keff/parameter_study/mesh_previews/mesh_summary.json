@@ -1,0 +1,47 @@
+[
+  {
+    "mesh": "coarse",
+    "dimensions": [
+      69,
+      79,
+      31
+    ],
+    "cells": 168981,
+    "input": "cases/coarse_g030_s08/input.inp",
+    "max_cell_width_cm": [
+      25.400000000000002,
+      30.479999999999997,
+      25.400000000000006
+    ]
+  },
+  {
+    "mesh": "medium",
+    "dimensions": [
+      77,
+      89,
+      45
+    ],
+    "cells": 308385,
+    "input": "cases/medium_g030_s08/input.inp",
+    "max_cell_width_cm": [
+      5.08,
+      5.079999999999999,
+      5.080000000000002
+    ]
+  },
+  {
+    "mesh": "fine",
+    "dimensions": [
+      109,
+      113,
+      69
+    ],
+    "cells": 849873,
+    "input": "cases/fine_g030_s08/input.inp",
+    "max_cell_width_cm": [
+      2.54,
+      2.5399999999999996,
+      2.540000000000001
+    ]
+  }
+]

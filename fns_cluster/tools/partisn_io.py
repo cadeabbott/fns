@@ -4,7 +4,19 @@ import re,shlex
 import numpy as np
 
 def input_cards(path):
-    text = "\n".join(line.split("/")[0] for line in path.read_text().splitlines())
+    # Slash begins a comment only outside quoted strings (GENDIR is a path).
+    def uncomment(line):
+        quote = None
+        for i, char in enumerate(line):
+            if char in "\"'":
+                if quote == char:
+                    quote = None
+                elif quote is None:
+                    quote = char
+            elif char == "/" and quote is None:
+                return line[:i]
+        return line
+    text = "\n".join(uncomment(line) for line in path.read_text().splitlines()[2:])
     matches = list(re.finditer(r"\b([a-zA-Z][a-zA-Z0-9_]*)\s*=", text))
     cards = {}
     for i, match in enumerate(matches):

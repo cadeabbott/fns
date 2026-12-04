@@ -22,12 +22,13 @@
     {
       "model_id": "D2",
       "path": "templates/partisn/d2_reduced/input.inp",
-      "sha256": "6e8c9c378fdbb852844bd2d257999e796e1f7db451f2e2fde49f2830d78cdec9",
-      "description": "New pedestal-matched candidate; data binding required; no transport run."
+      "sha256": "d3c5ffdc8cf09cdca9b600089f35e3df6247ffa07e92b4e83d897734ef2b29f6",
+      "description": "Pedestal-matched coarse candidate with user-supplied endf8_ss binding; EPSI/EPSO omitted; no transport run."
     }
   ],
   "original_inputs_modified": false,
   "geometry_builder": "tools/build_partisn_template.py",
   "geometry_checker": "tools/verify_geometry.py",
-  "results_included": false
+  "results_included": false,
+  "updated": "2026-12-04"
 }

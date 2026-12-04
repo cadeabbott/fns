@@ -1,0 +1,11 @@
+ievt=0, ith=5, isct=4, trcor=no,
+gtimes=0 100000 101000 gamp=0 0 1
+deltmin=0.00001 delti=0.00001 deltmax=10000
+timedep=yes t0=0.0 ts=101000
+imom=2 mes=1 efact=0.5
+nofxup=1
+iitl=100
+iitm=100
+jitm=100
+oitm=100
+kitm=100

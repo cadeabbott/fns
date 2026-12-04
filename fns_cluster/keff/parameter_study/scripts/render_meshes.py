@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Render material sections and actual fine/coarse grid lines from generated inputs."""
+import argparse
+import json
+from pathlib import Path
+import sys
+import numpy as np
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.colors import ListedColormap, BoundaryNorm
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+
+STUDY=Path(__file__).resolve().parents[1]
+ROOT=STUDY.parents[1]
+sys.path.insert(0,str(ROOT/'tools'))
+from partisn_io import read_partisn
+from reference_geometry import read_deck, classify
+
+COLORS=['#C56824','#83B9A7','#B5C1CE','#F0F5F7','#58687A','#C9C0AE']
+LABELS=['Homogeneous U–Al','Polyethylene','Aluminum','Air','Steel','Concrete']
+CMAP=ListedColormap(COLORS)
+NORM=BoundaryNorm(np.arange(.5,7),6)
+
+
+def fine_edges(edges,counts):
+    return np.concatenate([np.linspace(l,r,int(n)+1)[:-1] for l,r,n in zip(edges[:-1],edges[1:],counts)]+[edges[-1:]])
+
+
+def section(mesh,counts,zones,view,deck):
+    h,v,n,pos=view
+    idx=np.searchsorted(mesh[n],pos,side='right')-1
+    data=zones[idx,:,:] if n==2 else (zones[:,:,idx].T if n==0 else zones[:,idx,:])
+    data=np.repeat(np.repeat(data,counts[v],axis=0),counts[h],axis=1)
+    hf,vf=fine_edges(mesh[h],counts[h]),fine_edges(mesh[v],counts[v])
+    hh,vv=np.meshgrid((hf[1:]+hf[:-1])/2,(vf[1:]+vf[:-1])/2)
+    pts=[None]*3; pts[h]=hh; pts[v]=vv; pts[n]=np.full_like(hh,pos)
+    expected=classify(deck,pts); expected[expected==7]=1
+    assert np.array_equal(expected,data), 'Fine section differs from independent MCNP classifier'
+    return hf,vf,data
+
+
+def draw(ax,mesh,counts,zones,view,deck,limits=None):
+    h,v,n,pos=view
+    hf,vf,data=section(mesh,counts,zones,view,deck)
+    ax.pcolormesh(hf,vf,data,cmap=CMAP,norm=NORM,shading='flat',rasterized=True)
+    # Added fine planes blue; unchanged material-interface grid dark gray.
+    fh=hf[~np.isclose(hf[:,None],mesh[h][None,:],rtol=0,atol=1e-9).any(axis=1)]
+    fv=vf[~np.isclose(vf[:,None],mesh[v][None,:],rtol=0,atol=1e-9).any(axis=1)]
+    ax.vlines(mesh[h],vf[0],vf[-1],color='#253342',lw=.35,alpha=.75)
+    ax.hlines(mesh[v],hf[0],hf[-1],color='#253342',lw=.35,alpha=.75)
+    ax.vlines(fh,vf[0],vf[-1],color='#136DCE',lw=.65)
+    ax.hlines(fv,hf[0],hf[-1],color='#136DCE',lw=.65)
+    ax.set(xlim=(hf[0],hf[-1]),ylim=(vf[0],vf[-1]),aspect='equal',
+           xlabel='xyz'[h]+' (cm)',ylabel='xyz'[v]+' (cm)')
+    if limits: ax.set(xlim=limits[0],ylim=limits[1])
+    ax.tick_params(labelsize=8)
+
+
+def legend(fig):
+    handles=[Patch(facecolor=c,label=l) for c,l in zip(COLORS,LABELS)]
+    handles += [Line2D([0],[0],color='#253342',lw=1,label='Coarse planes'),Line2D([0],[0],color='#136DCE',lw=1,label='Added fine planes')]
+    fig.legend(handles=handles,loc='lower center',ncol=4,frameon=False,fontsize=10,bbox_to_anchor=(.5,.015))
+
+
+def render(study,out):
+    manifest=json.loads((study/'manifest.json').read_text())
+    deck=read_deck(ROOT/'templates/mcnp/m2_reduced/input.inp')
+    out.mkdir(parents=True,exist_ok=True)
+    # These cuts pass through fuel; transverse detail and axial detail expose
+    # subdivisions in the 2.25-cm cross-section and 10.16-cm length respectively.
+    views=[(0,1,2,5.08),(2,1,0,2.0),(0,2,1,2.0)]
+    zooms=[((0,17.272),(0,17.272)),((0,22.86),(0,17.272)),((0,17.272),(0,22.86))]
+    fig,axs=plt.subplots(3,3,figsize=(15,16))
+    fig.subplots_adjust(left=.06,right=.98,bottom=.10,top=.90,hspace=.30,wspace=.22)
+    rows=[]
+    for col,name in enumerate(['coarse','medium','fine']):
+        case=next(c for c in manifest['cases'] if c['mesh']==name)
+        mesh,counts,zones=read_partisn(study/case['path']/'input.inp')
+        dims=case['fine_dimensions']; count=case['fine_cells']
+        title=f'{name.capitalize()} | {count:,} cells\n{dims[0]} × {dims[1]} × {dims[2]}'
+        draw(axs[0,col],mesh,counts,zones,views[0],deck)
+        axs[0,col].set_title(title,fontsize=13,weight='bold')
+        draw(axs[1,col],mesh,counts,zones,views[0],deck,zooms[0])
+        axs[1,col].set_title('Fuel cross-sections | z = 5.08 cm',fontsize=10)
+        draw(axs[2,col],mesh,counts,zones,views[1],deck,zooms[1])
+        axs[2,col].set_title('Fuel length detail | x = 2.00 cm',fontsize=10)
+        detail,dax=plt.subplots(2,3,figsize=(15,10))
+        detail.subplots_adjust(left=.06,right=.98,bottom=.13,top=.87,hspace=.28,wspace=.22)
+        for j,view in enumerate(views):
+            for row,limits in enumerate([None,zooms[j]]):
+                draw(dax[row,j],mesh,counts,zones,view,deck,limits)
+                dax[row,j].set_title(f'{"xyz"[view[0]]}–{"xyz"[view[1]]} | {"xyz"[view[2]]} = {view[3]:.2f} cm'+(' | detail' if row else ''),fontsize=10)
+        detail.suptitle('Reduced FNS — '+title,fontsize=17,weight='bold')
+        legend(detail)
+        for ext in ('png','pdf'): detail.savefig(out/f'mesh_{name}.{ext}',dpi=360)
+        plt.close(detail)
+        rows.append({'mesh':name,'dimensions':dims,'cells':count,'input':case['path']+'/input.inp',
+                     'max_cell_width_cm':[float(np.max(np.diff(e)/c)) for e,c in zip(mesh,counts)]})
+    fig.suptitle('Reduced FNS | nested spatial discretizations',fontsize=21,weight='bold',y=.97)
+    fig.text(.5,.935,'Identical material geometry; 30.48 cm concrete pedestal | grids read from generated PARTISN decks',ha='center',fontsize=11)
+    legend(fig)
+    for ext in ('png','pdf'): fig.savefig(out/f'mesh_comparison.{ext}',dpi=360)
+    plt.close(fig)
+    (out/'mesh_summary.json').write_text(json.dumps(rows,indent=2)+'\n')
+    print('Rendered three profiles and comparison:',out)
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--study',type=Path,default=STUDY)
+    p.add_argument('--output',type=Path,default=STUDY/'mesh_previews')
+    a=p.parse_args(); render(a.study,a.output)

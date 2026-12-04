@@ -1,5 +1,3 @@
-GENERATED CASES
-Create one immutable subdirectory per parameter combination/gate and run ID.
-Each contains input.inp, settings.json, run.json, a local job script, raw/ solver
-outputs and derived/ parsed data. Do not overwrite runs when regenerating inputs.
-Store explicit parameter values rather than relying on parsing directory names.
+18 generated immutable input/case.json pairs. manifest.json defines indices.
+Runs live in raw/<attempt>/ beneath each case. Each attempt is created once;
+reruns need a new label. Do not edit a case after execution.

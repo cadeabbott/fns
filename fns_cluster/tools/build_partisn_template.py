@@ -270,7 +270,7 @@ def main():
     assert np.array_equal(zones,wz)
     print("Written:", args.output)
     print("Fine dimensions:", [sum(x) for x in counts])
-    print("Geometry/material template only; bind and verify local libraries and code options before transport.")
+    print("Input generated; verify installed library support and solver behavior in the pilot.")
 
 if __name__ == "__main__":
     main()

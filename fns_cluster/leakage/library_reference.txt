@@ -1,0 +1,5 @@
+lib=ndilib
+gendir="/usr/projects/data/nuclear/ndi/special/endf8_ss/gendir.ss"
+libname=endf8_ss
+sshield=1
+fissneut=1
