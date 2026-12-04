@@ -1,5 +1,7 @@
-lib=ndilib
+/ BLOCK 1
 gendir="/usr/projects/data/nuclear/ndi/special/endf8_ss/gendir.ss"
+/ BLOCK 3
+lib=ndilib
 libname=endf8_ss
 sshield=1
 fissneut=1

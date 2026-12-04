@@ -8,9 +8,9 @@
     "target_fine_width_cm": 1.0,
     "refinement_level": 1
   },
-  "block_1_extra": "/ Candidate only: verify quadrature family on the installed build.",
+  "block_1_extra": "/ Candidate only: verify quadrature family on the installed build.\ngendir=\"/usr/projects/data/nuclear/ndi/special/endf8_ss/gendir.ss\"",
   "block_2_extra": "",
-  "block_3": "lib=ndilib\ngendir=\"/usr/projects/data/nuclear/ndi/special/endf8_ss/gendir.ss\"\nlibname=endf8_ss\nsshield=1\nfissneut=1",
+  "block_3": "lib=ndilib\nlibname=endf8_ss\nsshield=1\nfissneut=1",
   "block_4_extra": "",
   "block_5": "ievt=1 ith=0\nibl=0 ibr=0 ibb=0 ibt=0 ibfrnt=0 ibback=0\niitl=1000\noitm=1000\nisct=4",
   "nuclide_names": {},

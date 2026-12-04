@@ -5,6 +5,7 @@ igeom=x-y-z mt=6 nzone=6 niso=0
 im=69 it=69 jm=79 jt=79 km=31 kt=31
 isn=8 ngroup=250
 / Candidate only: verify quadrature family on the installed build.
+gendir="/usr/projects/data/nuclear/ndi/special/endf8_ss/gendir.ss"
 T
 / BLOCK 2: original MCNP coordinates, cm
 xmesh=
@@ -7457,7 +7458,6 @@ zones=
 T
 / BLOCK 3: confirm installed data and isotope names
 lib=ndilib
-gendir="/usr/projects/data/nuclear/ndi/special/endf8_ss/gendir.ss"
 libname=endf8_ss
 sshield=1
 fissneut=1

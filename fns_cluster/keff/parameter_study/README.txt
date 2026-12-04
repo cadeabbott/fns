@@ -19,8 +19,10 @@ mesh_previews/ contains 360-dpi PNGs, PDFs and exact counts. Dark = coarse plane
 blue = new fine planes. Every rendered section is checked independently against M2.
 
 DATA AND SOLVER SETTINGS
-  lib=ndilib
+  Block 1:
   gendir="/usr/projects/data/nuclear/ndi/special/endf8_ss/gendir.ss"
+  Block 3:
+  lib=ndilib
   libname=endf8_ss
   sshield=1
   fissneut=1

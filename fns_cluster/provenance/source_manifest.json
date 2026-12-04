@@ -22,7 +22,7 @@
     {
       "model_id": "D2",
       "path": "templates/partisn/d2_reduced/input.inp",
-      "sha256": "d3c5ffdc8cf09cdca9b600089f35e3df6247ffa07e92b4e83d897734ef2b29f6",
+      "sha256": "62c6af05504022a86c49d6011a501fe0e6b0d47df9381e3708c651061df82515",
       "description": "Pedestal-matched coarse candidate with user-supplied endf8_ss binding; EPSI/EPSO omitted; no transport run."
     }
   ],

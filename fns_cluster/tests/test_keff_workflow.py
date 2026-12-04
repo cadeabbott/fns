@@ -5,6 +5,7 @@ import io
 import json
 import math
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -40,6 +41,11 @@ class GenerationTests(unittest.TestCase):
             self.assertEqual(math.prod(sum(c) for c in counts),case['fine_cells'])
             self.assertNotIn('epsi',cards); self.assertNotIn('epso',cards)
             self.assertEqual(cards['gendir'],'"/usr/projects/data/nuclear/ndi/special/endf8_ss/gendir.ss"')
+            blocks=re.split(r'^T\s*$',path.read_text(),flags=re.M)
+            self.assertEqual(len(blocks),6)
+            self.assertIn('gendir=',blocks[0])
+            self.assertTrue(all('gendir=' not in block for block in blocks[1:]))
+            self.assertIn('libname=endf8_ss',blocks[2])
             self.assertEqual(cards['libname'],'endf8_ss')
             self.assertEqual(cards['sshield'],'1'); self.assertEqual(cards['fissneut'],'1')
             self.assertEqual(int(cards['ngroup']),case['energy_groups']); self.assertEqual(int(cards['isn']),case['quadrature_order'])
