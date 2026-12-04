@@ -16,7 +16,7 @@ STUDY=Path(__file__).resolve().parents[1]
 ROOT=STUDY.parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from partisn_io import read_partisn
-from reference_geometry import read_deck, classify
+from reference_geometry import read_deck, classify, box
 
 COLORS=['#C56824','#83B9A7','#B5C1CE','#F0F5F7','#58687A','#C9C0AE']
 LABELS=['Homogeneous U–Al','Polyethylene','Aluminum','Air','Steel','Concrete']
@@ -64,14 +64,23 @@ def legend(fig):
     fig.legend(handles=handles,loc='lower center',ncol=4,frameon=False,fontsize=10,bbox_to_anchor=(.5,.015))
 
 
+def cassette_views(deck):
+    bounds=box(deck,72)
+    views=[(0,1,2,float(box(deck,11)[2].mean())),
+           (2,1,0,float(box(deck,11)[0].mean())),
+           (0,2,1,float(box(deck,117)[1].mean()))]
+    limits=[(tuple(bounds[h]),tuple(bounds[v])) for h,v,_,_ in views]
+    return views,limits
+
+
 def render(study,out):
     manifest=json.loads((study/'manifest.json').read_text())
     deck=read_deck(ROOT/'templates/mcnp/m2_reduced/input.inp')
     out.mkdir(parents=True,exist_ok=True)
-    # These cuts pass through fuel; transverse detail and axial detail expose
-    # subdivisions in the 2.25-cm cross-section and 10.16-cm length respectively.
-    views=[(0,1,2,5.08),(2,1,0,2.0),(0,2,1,2.0)]
-    zooms=[((0,17.272),(0,17.272)),((0,22.86),(0,17.272)),((0,17.272),(0,22.86))]
+    # Derive full lattice-element bounds from MCNP surface 72. Cropping at
+    # z=22.86 cuts the rear vertical fuel; starting at zero hides the frame.
+    # Central fuel cuts show the 4x4 front array and complete rear elements.
+    views,zooms=cassette_views(deck)
     fig,axs=plt.subplots(3,3,figsize=(15,16))
     fig.subplots_adjust(left=.06,right=.98,bottom=.10,top=.90,hspace=.30,wspace=.22)
     rows=[]
@@ -83,15 +92,15 @@ def render(study,out):
         draw(axs[0,col],mesh,counts,zones,views[0],deck)
         axs[0,col].set_title(title,fontsize=13,weight='bold')
         draw(axs[1,col],mesh,counts,zones,views[0],deck,zooms[0])
-        axs[1,col].set_title('Fuel cross-sections | z = 5.08 cm',fontsize=10)
+        axs[1,col].set_title(f'Complete cassette front | z = {views[0][3]:.2f} cm',fontsize=10)
         draw(axs[2,col],mesh,counts,zones,views[1],deck,zooms[1])
-        axs[2,col].set_title('Fuel length detail | x = 2.00 cm',fontsize=10)
+        axs[2,col].set_title(f'Complete cassette side | x = {views[1][3]:.3f} cm',fontsize=10)
         detail,dax=plt.subplots(2,3,figsize=(15,10))
         detail.subplots_adjust(left=.06,right=.98,bottom=.13,top=.87,hspace=.28,wspace=.22)
         for j,view in enumerate(views):
             for row,limits in enumerate([None,zooms[j]]):
                 draw(dax[row,j],mesh,counts,zones,view,deck,limits)
-                dax[row,j].set_title(f'{"xyz"[view[0]]}–{"xyz"[view[1]]} | {"xyz"[view[2]]} = {view[3]:.2f} cm'+(' | detail' if row else ''),fontsize=10)
+                dax[row,j].set_title(f'{"xyz"[view[0]]}–{"xyz"[view[1]]} | {"xyz"[view[2]]} = {view[3]:.2f} cm'+(' | complete cassette' if row else ''),fontsize=10)
         detail.suptitle('Reduced FNS — '+title,fontsize=17,weight='bold')
         legend(detail)
         for ext in ('png','pdf'): detail.savefig(out/f'mesh_{name}.{ext}',dpi=360)

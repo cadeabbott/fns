@@ -52,6 +52,20 @@ class GenerationTests(unittest.TestCase):
         mask=np.isclose(np.diff(bm[2]),10.16)
         for name,n in [('coarse',1),('medium',2),('fine',4)]: self.assertTrue(np.all(meshes[name][2][mask]==n))
 
+    def test_cassette_crops_include_frame_and_rear_fuel(self):
+        from render_meshes import cassette_views
+        from reference_geometry import read_deck,box
+        deck=read_deck(ROOT/'templates/mcnp/m2_reduced/input.inp')
+        views,limits=cassette_views(deck)
+        for view,lim in zip(views,limits):
+            h,v,normal,position=view
+            np.testing.assert_allclose(lim,[box(deck,72)[h],box(deck,72)[v]])
+            for fuel in (11,12,31):
+                b=box(deck,fuel)
+                self.assertLessEqual(lim[0][0],b[h,0]); self.assertGreaterEqual(lim[0][1],b[h,1])
+                self.assertLessEqual(lim[1][0],b[v,0]); self.assertGreaterEqual(lim[1][1],b[v,1])
+        self.assertTrue(box(deck,31)[1,0]<views[2][3]<box(deck,31)[1,1])
+
     def test_reproducible_and_conflicting_regeneration_refused(self):
         with tempfile.TemporaryDirectory() as tmp,contextlib.redirect_stdout(io.StringIO()):
             dest=Path(tmp)

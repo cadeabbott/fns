@@ -4,3 +4,8 @@ section, fuel cross-section closeups, and fuel-length closeups. Each individual
 profile also shows x-y, z-y and x-z sections and closeups. Blue lines are added
 fine divisions, dark lines the shared coarse material-interface planes.
 Cell counts and maximum cell widths are in mesh_summary.json.
+
+Cassette closeups use the full surface-72 bounds: x/y [-1.27,16.51] cm,
+z [-1.27,26.67] cm. Front z=5.08 cm; side x=2.286 cm; top y=9.398 cm.
+The side view includes the complete rear vertical element and surrounding frame.
+The top cut passes through both the horizontal and vertical fuel populations.
