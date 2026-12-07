@@ -145,21 +145,42 @@ These source characteristics influence count correlations as well as the
 mean count rate.
 
 \subsection{Feynman-$Y$ and Time-Gated Counts}
+\label{sec:count-moments}
 The variance-to-mean method originates in the work of Feynman,
 de Hoffmann, and Serber \cite{feynman1956}, who related neutron-intensity
-fluctuations to fission-neutron multiplicity. Let $N_T$ denote the number of
-counts in a gate of duration $T$. The Feynman-$Y$ function is the
-variance-to-mean excess,
+fluctuations to fission-neutron multiplicity. Let $N_T$ denote the number
+of counts in a gate of duration $T$. Its first two raw moments are
+\begin{align}
+M_1(T)&=\mathbb{E}[N_T],\\
+M_2(T)&=\mathbb{E}[N_T^2],
+\end{align}
+and the corresponding factorial moments are
+\begin{align}
+F_1(T)&=\mathbb{E}[N_T]=M_1(T),\\
+F_2(T)&=\mathbb{E}[N_T(N_T-1)]\nonumber\\
+      &=M_2(T)-M_1(T).
+\label{eq:factorial-moments}
+\end{align}
+The count variance follows from either representation:
 \begin{equation}
-Y(T)=\frac{\operatorname{Var}(N_T)}{\mathbb{E}[N_T]}-1,
-\qquad \mathbb{E}[N_T]>0.
+\operatorname{Var}(N_T)=F_2(T)+F_1(T)-F_1(T)^2.
+\label{eq:count-variance}
+\end{equation}
+For $F_1(T)>0$, the Feynman-$Y$ function is the variance-to-mean excess,
+\begin{equation}
+Y(T)=\frac{\operatorname{Var}(N_T)}{F_1(T)}-1
+    =\frac{F_2(T)}{F_1(T)}-F_1(T).
 \label{eq:background_y}
 \end{equation}
 A Poisson count distribution has $Y=0$; correlated emissions and fission
-branching can produce an excess variance. With factorial moments
-$F_1(T)=\mathbb{E}[N_T]$ and
-$F_2(T)=\mathbb{E}[N_T(N_T-1)]$, the same quantity is
-$Y(T)=F_2(T)/F_1(T)-F_1(T)$.
+branching can produce an excess variance. These definitions use the
+unscaled factorial moment $F_2$. A reported second factorial moment
+divided by $2!$ must therefore be multiplied by two before applying
+Eq.~\eqref{eq:background_y}. Likewise, a raw second moment must be converted
+using Eq.~\eqref{eq:factorial-moments}. A single initiating event and a
+continuous random source generally produce different count distributions;
+the moment normalization must correspond to the same source process as
+the time-gated observable \cite{pazsitpal2008,moussa2024}.
 
 For stationary counting in a subcritical system described by a single
 prompt decay mode, the familiar gate-time dependence is
@@ -359,38 +380,60 @@ PARTISN representations use the same materials and physical boundary;
 energy discretization, angular quadrature, and iterative solution controls
 are treated separately below.
 \subsection{Nuclear Data and Numerical Methods}
-\subsubsection{Consistent Physics Across the Codes}
-\begin{itemize}
-\item Record isotope compositions, densities, temperatures, evaluated-data
-releases, and the exact continuous-energy and multigroup library identifiers.
-Explain any differences in the data available to the two codes.
-\item Document resonance self-shielding treatment, group boundaries,
-weighting spectra, and material-dependent processing assumptions. Identify
-which libraries provide the required self-shielded data.
-\item Document thermal upscattering and any applicable bound-atom thermal
-scattering treatment. Check both data availability and solver settings;
-do not infer consistency from agreement in \keff\ alone.
-\item Record fission spectra, neutron yields, scattering expansion order,
-boundary conditions, and other relevant physics options. Keep data and
-geometry fixed when studying solver resolution.
-\end{itemize}
-\deliverable{A compact data-and-physics table with one column per code and
-an explicit column for known differences. Cite the actual library and
-processing documentation, with version or revision identifiers.}
+\subsubsection{Evaluated Data and Thermal Treatment}
+Both transport models use nuclear data derived from ENDF/B-VIII.0
+\cite{brown2018endf} at room temperature. MCNP uses continuous-energy
+neutron tables with the \texttt{.00c} identifiers specified in the input
+material cards. PARTISN uses the LANL 30-, 70-, and 250-group structures
+from the \texttt{endf8\_ss} library through the Nuclear Data Interface
+(NDI). The material compositions and densities are those given in
+Appendix A. Within each model, these quantities remain fixed throughout
+the discretization study.
 
-\subsubsection{Eigenvalue Calculation and Run Records}
-\begin{itemize}
-\item For MCNP, record histories per cycle, inactive and active cycles,
-source convergence evidence, independent repeats if used, the estimated
-\keff\ standard uncertainty, and timing.
-\item For PARTISN, record spatial cell counts, energy groups, quadrature
-family and order, actual direction count, scattering order, convergence
-tolerances, iteration limits, achieved residuals, and termination status.
-\item For every timed case, retain hardware, process/thread counts, code
-build, and precision. For PARTISN, use the reported solver iteration
-time. Define the timer used for MCNP so the scope of any runtime comparison
-is explicit.
-\end{itemize}
+Resonance self-shielding in PARTISN is treated with the Bondarenko method
+\cite{bondarenko1964}, enabled by \texttt{SSHIELD=1}. This treatment accounts
+for resonance-region flux depression when forming effective multigroup
+cross sections. Thermal upscattering is retained in the multigroup
+transport treatment, which is necessary for the moderated FNS problem.
+MCNP represents the neutron energy continuously, whereas PARTISN uses
+group-averaged data; agreement of the underlying evaluation does not
+eliminate differences introduced by energy averaging and self-shielding.
+
+Bound-atom thermal-scattering laws, $S(\alpha,\beta)$, are deliberately
+omitted from the MCNP models to match their omission in the PARTISN
+configuration used here. The MCNP decks therefore contain no \texttt{MT}
+thermal-scattering cards. This common approximation makes the comparison
+consistent with respect to bound-atom scattering, including in the
+polyethylene moderator. Thermal upscattering and bound-atom scattering
+are distinct aspects of the model: retaining energy gain from thermal
+motion does not restore the material-specific binding effects described
+by $S(\alpha,\beta)$. Neglecting those effects is expected to contribute
+to discrepancies with experimental measurements. The present calculations
+therefore assess agreement between the two transport methods under a
+shared physics approximation; a subsequent comparison with measurements
+must revisit the thermal-scattering treatment.
+
+\subsubsection{MCNP Eigenvalue Calculations}
+MCNP eigenvalue calculations are performed for M0, M1, and M2 using the
+same population and cycle controls. The input card
+\texttt{KCODE 10000 1.0 100 10100} specifies a nominal population of
+10,000 source neutrons per cycle, an initial multiplication-factor
+estimate of 1.0, 100 inactive cycles, and 10,100 total cycles
+\cite{kulesza2022}. The 10,000 active cycles correspond to approximately
+$10^8$ active histories per model. The initial \texttt{KSRC} distribution
+places a source point within fuel in each of the 68 fuel-bearing
+cassettes. Neutron-only transport is selected by \texttt{MODE N}.
+The eigenvalue inputs do not request the additional \texttt{KOPTS}
+kinetics and precursor calculations.
+
+The reference quantities are MCNP's final combined \keff\ estimate and
+its reported standard deviation. Inactive cycles provide source
+initialization before accumulation of the active-cycle statistics;
+source convergence and the final statistical diagnostics determine
+whether an estimate is suitable for the comparison. The M0--M1 and
+M1--M2 comparisons separate the fuel-element homogenization and domain
+reduction. M2 supplies the continuous-energy reference for the PARTISN
+discretization study on the common reduced geometry.
 
 \subsubsection{Eigenvalue Parameter Study}
 \label{sec:keff-study}
@@ -408,7 +451,8 @@ conditions. Geometry, material compositions, densities, and cassette
 loading are fixed across the study.
 
 The parameter space is the full combination of three spatial meshes,
-30, 70, and 250 energy groups, and quadrature orders $S_8$ and $S_{16}$,
+the LANL 30-, 70-, and 250-group energy structures, and quadrature
+orders $S_8$ and $S_{16}$,
 for a total of $3\times3\times2=18$ eigenvalue calculations. The group
 count and quadrature order are specified by \texttt{NGROUP} and
 \texttt{ISN}, respectively. Each mesh is evaluated at every group-count
@@ -469,17 +513,113 @@ All cases use the \texttt{endf8\_ss} multigroup library through the NDI
 interface, with \texttt{SSHIELD=1} and \texttt{FISSNEUT=1}.
 The eigenvalue control is \texttt{IEVT=1}; the scattering-expansion
 order is fixed at four (\texttt{ISCT=4}). The iteration-control entries
-\texttt{IITL} and \texttt{OITM} are both 1000. The inputs omit
-\texttt{EPSI} and \texttt{EPSO}, so these tolerances use the defaults of
-the installed PARTISN executable. These controls are held fixed while
+\texttt{IITL} and \texttt{OITM} are both 1000. These controls are held fixed while
 mesh, energy-group count, and quadrature order vary.
 
-Each case is assigned 112 MPI ranks on one node, with one OpenMP thread
-per rank. The study records the integral \keff\ and the solver-reported
-\texttt{PARTISN solver iteration time} in seconds. These quantities
-provide the basis for comparing discretization sensitivity and computational
-cost and for selecting the deterministic configuration used in the
-subsequent leakage-moment study.
+\subsubsection{Computing Environment and Timing}
+The MCNP and PARTISN eigenvalue calculations were run on Rocinante at
+Los Alamos National Laboratory. Published MCNP performance studies
+describe Rocinante CPU nodes with Intel Xeon Platinum processors,
+112 CPU cores, and 256 GB of memory \cite{rising2025progress}.
+Each input in this study used one node and 112 MPI ranks, with one
+OpenMP thread per rank. The same rank allocation was used for the three
+MCNP reference models and all 18 PARTISN discretizations. MCNP's rank
+count includes its manager process \cite{kulesza2022}.
+
+The PARTISN computational-cost metric is the solver-reported
+\texttt{PARTISN solver iteration time}, recorded in seconds alongside
+the integral \keff. MCNP's final eigenvalue, statistical uncertainty,
+and solver timing are retained in its output. Queue waiting time is
+excluded from the comparison. Equal node and rank allocations establish
+a common resource basis, while the scope of each code's reported timer
+must be distinguished when interpreting a cross-code runtime ratio.
+The parameter study uses the dependence of \keff\ and iteration time on
+discretization to select the deterministic model for the subsequent
+leakage-moment comparison.
+
+\section{Leakage-Count Moment Methods}
+\subsection{Source and Counting Response}
+The leakage comparison uses M2 and D2 on the same reduced physical domain.
+A count is one neutron crossing any exterior face outward. The counting
+efficiency is unity for every escaping neutron, with no external-detector
+response weighting. Escape is terminal at the vacuum boundary, so an
+escaping neutron is counted once and cannot return to the assembly.
+The count moments and Feynman-$Y$ function use the definitions in
+Eqs.~\eqref{eq:factorial-moments}--\eqref{eq:background_y}.
+
+The source is the intrinsic spontaneous fission of the uranium in the
+modeled fuel. For isotope $i$, the physical spontaneous-fission event
+rate is $\lambda_i^{\mathrm{SF}}N_i$, where $N_i$ is its atom inventory
+and $\lambda_i^{\mathrm{SF}}$ is its spontaneous-fission decay constant.
+Source locations are distributed over the fuel according to these
+isotope inventories. The emitted-neutron rate additionally includes
+the mean source multiplicity; it is distinct from the fission-event
+rate. The source description includes the neutron multiplicity
+distribution and emission spectrum, since the second count moment
+depends on source correlations as well as the mean source strength
+\cite{pazsitpal2008,moussa2024}. No external interrogation source is
+included in this comparison.
+
+The initial counting interval has duration
+$T=1000$ shakes, or $10\,\mu\mathrm{s}$. The observable is the count in
+a time window under a continuous spontaneous-fission source, rather
+than the total leakage from one isolated initiating neutron. Neutrons
+from source events before the gate contribute if they escape during
+the gate. Source initialization and the time interval preceding the
+counting gate therefore enter the definition of the comparison.
+The same source-event statistics, gate duration, and prompt/delayed
+emission convention are required in both codes.
+
+\subsection{MCNP Leakage-Event Calculation}
+The Monte Carlo calculation uses analog neutron histories and PTRAC
+leakage-event records. Source-event times provide the time origin for
+each spontaneous-fission chain; all neutrons from one event share that
+origin. Adding each neutron's transport time gives its absolute leakage
+time. Binning those times into gates retains contributions from different
+source events and from correlated descendants of the same event
+\cite{abbott2026,moussa2024}. Unit-weight analog counts avoid interpreting
+variance-reduced track weights as physical integer counts.
+
+For $G$ counting gates with counts $n_1,\ldots,n_G$, the direct estimators
+of the first two factorial moments are
+\begin{align}
+\widehat F_1(T)&=\frac{1}{G}\sum_{g=1}^{G}n_g,\\
+\widehat F_2(T)&=\frac{1}{G}\sum_{g=1}^{G}n_g(n_g-1).
+\end{align}
+Equation~\eqref{eq:background_y} then gives the corresponding estimate
+of $Y(T)$. Because the two estimated moments are correlated, uncertainty
+in $Y$ depends on their covariance. Gates can also be correlated when
+fission chains span successive intervals; independent acquisitions or
+batching over intervals longer than the correlation time provide a basis
+for statistical uncertainty estimates.
+
+\subsection{PARTISN Leakage-Moment Calculation}
+The deterministic calculation follows the backward leakage-count moment
+formulation implemented in PARTISN \cite{moussa2023,moussa2024}. The
+boundary response counts outward leakage within the prescribed time
+gate. Solving the first- and second-moment equations provides the
+information needed for $F_1$, $F_2$, and $Y$ after conversion to the
+moment convention defined in the background. The continuous-source
+response combines individual-chain responses with the physical
+spontaneous-fission event rate and source-multiplicity information.
+An eigenvalue calculation instead characterizes multiplication without
+fixing the physical source intensity; agreement in \keff\ is therefore
+an initial consistency check, rather than a normalization of the count
+moments.
+
+The leakage calculations inherit the selected spatial mesh, LANL energy
+group structure, and angular quadrature from the eigenvalue study.
+Their numerical-control study varies the time-stepping parameter
+\texttt{EFACT} between 0.5 and 1, the maximum time step, the iteration
+caps, and the convergence tolerance. These controls govern the
+Crank--Nicolson-based time integration and iterative moment solves.
+The first comparison is made at the 1000-shake gate; extending the same
+counting definition over additional gate durations yields a
+Feynman-$Y$ profile. The individual moments and their combined $Y$ value
+are compared together, since a small difference between two moment terms
+can amplify discrepancies in the derived variance-to-mean excess.
+% Add the final source data, acquisition length and selected moment-solver
+% controls here when the leakage configuration has been established.
 
 \section{Eigenvalue Results and Runtime}
 \subsection{Discretization Study and Computational Cost}
@@ -544,65 +684,6 @@ quoting a speedup.
 \deliverable{The four-model table, pairwise differences with appropriate
 statistical uncertainties, and the final runtime comparison. This concludes
 the eigenvalue results and establishes the model used in the leakage study.}
-\section{Leakage-Count Moment Methods}
-\subsection{Common Source, Boundary, and Time Gate}
-\begin{itemize}
-\item Use M2 and D2 with the same physical leakage surface and no external
-interrogation source. Define a count as an escaping neutron crossing the
-outer boundary outward, with unit counting efficiency and no detector
-response weighting. Specify whether escape is terminal and how recrossings
-would be handled if the implementation permits them.
-\item Use the intrinsic spontaneous-fission source associated with uranium
-in the modeled FNS. Document the isotope contributions, spatial source
-distribution, event rate, emission spectrum, and multiplicity distribution.
-Distinguish fission events per second from emitted neutrons per second.
-\item State the induced-fission multiplicity treatment and prompt/delayed
-neutron conventions used in both calculations. Higher count moments require
-consistent source correlations, not just equal average source strengths.
-\item Begin with the proposed gate duration
-$T=1000$ shakes $=10^{-5}\,\mathrm{s}=10\,\mu\mathrm{s}$.
-Define whether the comparison uses stationary counts in a time window or
-counts from an isolated initiating event, and make both codes implement
-the same definition. Describe initialization and pre-gate history treatment.
-\end{itemize}
-
-\subsection{Moment Definitions and Normalization}
-Let $N_T$ be the number of leakage counts in a gate of duration $T$.
-Use explicit definitions so that raw, factorial, and factorial-divided-by-
-factorial conventions cannot be confused:
-\begin{align}
-F_1(T)&=\mathbb{E}[N_T],\\
-F_2(T)&=\mathbb{E}[N_T(N_T-1)],\\
-\operatorname{Var}(N_T)&=F_2(T)+F_1(T)-F_1(T)^2.
-\end{align}
-For $F_1(T)>0$, the corresponding variance-to-mean excess is
-\begin{equation}
-Y(T)=\frac{\operatorname{Var}(N_T)}{F_1(T)}-1
-    =\frac{F_2(T)}{F_1(T)}-F_1(T).
-\end{equation}
-If the code reports $\mathbb{E}[N_T(N_T-1)]/2$, convert it to $F_2$ before
-applying these equations. Document every conversion from per-source-event
-responses to physical time-gate statistics. One gate duration provides one
-point, not a Feynman-$Y$ profile.
-
-\subsection{MCNP and PARTISN Calculation Paths}
-\begin{itemize}
-\item \textbf{MCNP:} describe the analog leakage-event calculation, PTRAC
-records used, source-event timing, and gate construction. Identify the
-postprocessing implementation and how event histories and correlations
-are preserved. State history/gate counts and acquisition duration.
-\item Document statistical uncertainty for each reported moment. Check
-dependence between gates; use independent realizations or an appropriate
-batching method when estimating uncertainty. Propagate moment covariance
-when reporting uncertainty in $Y$.
-\item \textbf{PARTISN:} describe the actual leakage-moment formulation,
-response boundary condition, source normalization, time evolution, and
-mapping of solver outputs to $F_1$ and $F_2$. Cite the implementation or
-method reference used in the internal writeup.
-\item Explain why the eigenvalue runs and intrinsic-source moment runs
-answer different questions, even though they share the same material model.
-\end{itemize}
-
 \section{Leakage-Moment Results and Runtime}
 \subsection{Time-Stepping and Convergence Study}
 Use the selected eigenvalue configuration as the spatial, angular, and

@@ -22,7 +22,7 @@ mode n
 
 That requests 10,000 source neutrons per cycle, an initial k guess of 1.0, 100 inactive cycles and 10,100 total cycles (10,000 active cycles; nominally 100 million active histories). These are inherited run controls, not a demonstrated source-convergence or precision target. Inspect the source convergence and final MCNP statistical checks before using the reference values.
 
-The supplied decks contain no `MT` thermal-scattering cards. This inherited physics choice is unchanged; reconcile thermal-scattering treatment with the PARTISN data before interpreting a cross-code difference. MCNP must resolve the `.00c` tables through its installed data directory (`DATAPATH`/`xsdir`); the PARTISN `gendir.ss` is not an MCNP data directory.
+Both codes use ENDF/B-VIII.0 data at room temperature. The supplied MCNP decks intentionally contain no `MT` thermal-scattering cards: bound-atom S(alpha,beta) treatment is omitted to match the PARTISN configuration used for this comparison. This shared approximation is expected to affect comparisons with experimental measurements. PARTISN uses the LANL 30-, 70-, and 250-group structures, with Bondarenko self-shielding enabled by `SSHIELD=1`. MCNP must resolve the `.00c` tables through its installed data directory (`DATAPATH`/`xsdir`); the PARTISN `gendir.ss` is not an MCNP data directory.
 
 ## Run M0, M1 and M2
 
