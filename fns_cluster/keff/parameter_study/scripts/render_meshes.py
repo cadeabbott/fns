@@ -18,8 +18,10 @@ sys.path.insert(0,str(ROOT/'tools'))
 from partisn_io import read_partisn
 from reference_geometry import read_deck, classify, box
 
-COLORS=['#C56824','#83B9A7','#B5C1CE','#F0F5F7','#58687A','#C9C0AE']
-LABELS=['Homogeneous U–Al','Polyethylene','Aluminum','Air','Steel','Concrete']
+# Match paper/model_audit/prepare_geometry.py, in PARTISN zone order.
+COLORS=['#B95B20','#83B9AD','#B6C3D0','#F0F5F8','#566475','#CBB898']
+LEGEND_EDGE='#536070'
+LABELS=['Homogenized U-Al','Polyethylene','Aluminum','Air','Steel','Concrete']
 CMAP=ListedColormap(COLORS)
 NORM=BoundaryNorm(np.arange(.5,7),6)
 
@@ -59,9 +61,9 @@ def draw(ax,mesh,counts,zones,view,deck,limits=None):
 
 
 def legend(fig):
-    handles=[Patch(facecolor=c,label=l) for c,l in zip(COLORS,LABELS)]
+    handles=[Patch(facecolor=c,edgecolor=LEGEND_EDGE,label=l) for c,l in zip(COLORS,LABELS)]
     handles += [Line2D([0],[0],color='#253342',lw=1,label='Coarse planes'),Line2D([0],[0],color='#136DCE',lw=1,label='Added fine planes')]
-    fig.legend(handles=handles,loc='lower center',ncol=4,frameon=False,fontsize=10,bbox_to_anchor=(.5,.015))
+    fig.legend(handles=handles,loc='lower center',ncol=4,frameon=False,fontsize=9,bbox_to_anchor=(.5,.015))
 
 
 def cassette_views(deck):
@@ -81,8 +83,8 @@ def render(study,out):
     # z=22.86 cuts the rear vertical fuel; starting at zero hides the frame.
     # Central fuel cuts show the 4x4 front array and complete rear elements.
     views,zooms=cassette_views(deck)
-    fig,axs=plt.subplots(3,3,figsize=(15,16))
-    fig.subplots_adjust(left=.06,right=.98,bottom=.10,top=.90,hspace=.30,wspace=.22)
+    fig,axs=plt.subplots(3,3,figsize=(10.4,11.7))
+    fig.subplots_adjust(left=.065,right=.985,bottom=.10,top=.95,hspace=.36,wspace=.30)
     rows=[]
     for col,name in enumerate(['coarse','medium','fine']):
         case=next(c for c in manifest['cases'] if c['mesh']==name)
@@ -90,27 +92,25 @@ def render(study,out):
         dims=case['fine_dimensions']; count=case['fine_cells']
         title=f'{name.capitalize()} | {count:,} cells\n{dims[0]} × {dims[1]} × {dims[2]}'
         draw(axs[0,col],mesh,counts,zones,views[0],deck)
-        axs[0,col].set_title(title,fontsize=13,weight='bold')
+        axs[0,col].set_title(f'({chr(97+col)}) '+title,fontsize=10)
         draw(axs[1,col],mesh,counts,zones,views[0],deck,zooms[0])
-        axs[1,col].set_title(f'Complete cassette front | z = {views[0][3]:.2f} cm',fontsize=10)
+        axs[1,col].set_title(f'({chr(100+col)}) Cassette front\nz = {views[0][3]:.2f} cm',fontsize=10)
         draw(axs[2,col],mesh,counts,zones,views[1],deck,zooms[1])
-        axs[2,col].set_title(f'Complete cassette side | x = {views[1][3]:.3f} cm',fontsize=10)
-        detail,dax=plt.subplots(2,3,figsize=(15,10))
-        detail.subplots_adjust(left=.06,right=.98,bottom=.13,top=.87,hspace=.28,wspace=.22)
+        axs[2,col].set_title(f'({chr(103+col)}) Cassette side\nx = {views[1][3]:.3f} cm',fontsize=10)
+        detail,dax=plt.subplots(2,3,figsize=(10.4,7.4))
+        detail.subplots_adjust(left=.065,right=.985,bottom=.13,top=.84,hspace=.32,wspace=.30)
         for j,view in enumerate(views):
             for row,limits in enumerate([None,zooms[j]]):
                 draw(dax[row,j],mesh,counts,zones,view,deck,limits)
-                dax[row,j].set_title(f'{"xyz"[view[0]]}–{"xyz"[view[1]]} | {"xyz"[view[2]]} = {view[3]:.2f} cm'+(' | complete cassette' if row else ''),fontsize=10)
-        detail.suptitle('Reduced FNS — '+title,fontsize=17,weight='bold')
+                dax[row,j].set_title(f'({chr(97+row*3+j)}) {"xyz"[view[0]]}–{"xyz"[view[1]]}: {"xyz"[view[2]]} = {view[3]:.2f} cm'+('\nComplete cassette' if row else ''),fontsize=10)
+        detail.suptitle('Reduced FNS — '+title,fontsize=11)
         legend(detail)
-        for ext in ('png','pdf'): detail.savefig(out/f'mesh_{name}.{ext}',dpi=360)
+        for ext in ('png','pdf'): detail.savefig(out/f'mesh_{name}.{ext}',dpi=600)
         plt.close(detail)
         rows.append({'mesh':name,'dimensions':dims,'cells':count,'input':case['path']+'/input.inp',
                      'max_cell_width_cm':[float(np.max(np.diff(e)/c)) for e,c in zip(mesh,counts)]})
-    fig.suptitle('Reduced FNS | nested spatial discretizations',fontsize=21,weight='bold',y=.97)
-    fig.text(.5,.935,'Identical material geometry; 30.48 cm concrete pedestal | grids read from generated PARTISN decks',ha='center',fontsize=11)
     legend(fig)
-    for ext in ('png','pdf'): fig.savefig(out/f'mesh_comparison.{ext}',dpi=360)
+    for ext in ('png','pdf'): fig.savefig(out/f'mesh_comparison.{ext}',dpi=600)
     plt.close(fig)
     (out/'mesh_summary.json').write_text(json.dumps(rows,indent=2)+'\n')
     print('Rendered three profiles and comparison:',out)
