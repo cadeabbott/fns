@@ -16,7 +16,7 @@ All profiles share 69 x 79 x 31 COARSE intervals; XINTS/YINTS/ZINTS refine them.
 The fine-cell cap does not imply a 64-GB memory guarantee: groups, angles,
 flux moments, MPI decomposition and solver work arrays also consume memory.
 mesh_previews/ contains 600-dpi PNGs, PDFs and exact counts. Solid dark lines = coarse planes;
-gray dashes with translucent white halos = new fine planes. Every rendered section is checked independently against M2.
+red dashed lines at 70 percent opacity = new fine planes. Every rendered section is checked independently against M2.
 
 DATA AND SOLVER SETTINGS
   Block 1:
