@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import math
 from pathlib import Path
 import sys
 import tempfile
@@ -58,7 +57,7 @@ def generate(destination):
         for level, name in enumerate(plan['mesh_profiles'], 1):
             counts = options[name]
             dims = [int(c.sum()) for c in counts]
-            total = math.prod(dims)
+            total = dims[0]*dims[1]*dims[2]
             if total >= plan['max_fine_cells_exclusive']:
                 raise ValueError(f'{name}: {total} exceeds the cell limit')
             for groups in plan['energy_groups']:
@@ -98,7 +97,7 @@ def generate(destination):
     print(f'Generated/verified {len(manifest["cases"])} cases in {destination}')
     for name, counts in options.items():
         dims=[int(c.sum()) for c in counts]
-        print(f'{name}: {dims} = {math.prod(dims):,} cells')
+        print(f'{name}: {dims} = {dims[0]*dims[1]*dims[2]:,} cells')
     return manifest
 
 

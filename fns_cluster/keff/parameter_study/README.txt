@@ -36,7 +36,10 @@ Angular quadrature family follows the installed default (ISN=8 or 16).
 
 CLUSTER QUICK START (commands from fns_cluster/)
 1. Place the executable at ./partisn_ln and make it executable if necessary.
-   Install NumPy and Matplotlib in the Python environment you will use.
+   Python 3.6.15 is supported by the workflow code. For Python 3.6 use
+   NumPy 1.19.5 and Matplotlib 3.3.4; requirements.txt selects compatible
+   versions by Python version. Use available cluster modules/environments.
+   Submission and the runner require only the Python standard library.
    Configure module loads in keff/parameter_study/slurm/site_env.sh if needed.
    Set account/partition in slurm/resources.json if the site requires them.
    Defaults: 1 node, 112 MPI ranks, 1 thread/rank, 8 hours, 64G, one concurrent job.

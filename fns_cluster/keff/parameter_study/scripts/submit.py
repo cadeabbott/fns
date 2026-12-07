@@ -12,6 +12,11 @@ from datetime import datetime, timezone
 STUDY=Path(__file__).resolve().parents[1]
 
 
+def shell_join(arguments):
+    """Quote command display safely on Python 3.6 (shlex.join needs 3.8)."""
+    return ' '.join(shlex.quote(str(argument)) for argument in arguments)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--study',type=Path,default=STUDY)
@@ -60,14 +65,14 @@ def main():
     for key,flag in [('nodes','nodes'),('ntasks','ntasks'),('cpus_per_task','cpus-per-task'),('time','time'),('mem','mem'),('account','account'),('partition','partition')]:
         if cfg[key] is not None: cmd.append(f'--{flag}={cfg[key]}')
     cmd.extend([str(study/'slurm/job.sbatch'),str(study),str(snapshot),a.attempt,cfg['python']])
-    print(shlex.join(cmd),flush=True)
+    print(shell_join(cmd),flush=True)
     if not a.submit:
         print('Dry run only. Add --submit to queue these jobs.')
         if a.collect_after: print('A dependent one-rank collection job will also be queued after the array.')
         return
     logs.mkdir(parents=True,exist_ok=True)
     snapshot.write_text(json.dumps(cfg,indent=2)+'\n')
-    result=subprocess.run(cmd,text=True,capture_output=True)
+    result=subprocess.run(cmd,universal_newlines=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
     record={'command':cmd,'resources':cfg,'indices':indices,'attempt':a.attempt,
             'returncode':result.returncode,'stdout':result.stdout,'stderr':result.stderr}
     (logs/f'submission_{stamp}.json').write_text(json.dumps(record,indent=2)+'\n')
@@ -80,8 +85,8 @@ def main():
         for key in ('account','partition'):
             if cfg[key]: post.append(f'--{key}={cfg[key]}')
         post.extend([str(study/'slurm/collect.sbatch'),str(study),a.attempt,cfg['python']])
-        print(shlex.join(post),flush=True)
-        post_result=subprocess.run(post,text=True,capture_output=True)
+        print(shell_join(post),flush=True)
+        post_result=subprocess.run(post,universal_newlines=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
         record['collection']={'command':post,'returncode':post_result.returncode,'stdout':post_result.stdout,'stderr':post_result.stderr}
         (logs/f'submission_{stamp}.json').write_text(json.dumps(record,indent=2)+'\n')
         print(post_result.stdout,end=''); print(post_result.stderr,end='',file=sys.stderr)

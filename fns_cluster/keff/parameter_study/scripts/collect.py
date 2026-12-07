@@ -151,7 +151,7 @@ def plot(rows,out,reference):
             timed=[r for r in seq if r['wall_seconds']!='' and r['wall_seconds']>0]
             axes[1].plot([mesh_names.index(r['mesh']) for r in timed],[r['wall_seconds']/60 for r in timed],style,color=colors[groups])
     for ax in axes:
-        ax.set_xticks(range(3),['Coarse','Medium','Fine']); ax.grid(alpha=.2)
+        ax.set_xticks(range(3)); ax.set_xticklabels(['Coarse','Medium','Fine']); ax.grid(alpha=.2)
     axes[0].set_ylabel('Effective multiplication factor'); axes[1].set_ylabel('Launcher + solver wall time (min)'); axes[1].set_yscale('log')
     axes[0].legend(fontsize=8)
     fig.suptitle('Spatial discretization study')
@@ -228,7 +228,10 @@ def main():
     # success plots after a rerun becomes incomplete or a parser rejects results.
     for name in ['mesh_convergence','energy_and_cost','solver_iteration_time']:
         for ext in ['png','pdf']:
-            (out/f'{name}.{ext}').unlink(missing_ok=True)
+            try:
+                (out/f'{name}.{ext}').unlink()
+            except FileNotFoundError:
+                pass
     figures=[] if a.no_plots else plot(rows,out,a.reference)
     good=[r for r in rows if r['keff']!='']
     lines=['# K-effective study collection','',f'Attempt: `{a.attempt}`. Parsed {len(good)} of {len(rows)} cases.',

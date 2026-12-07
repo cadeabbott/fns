@@ -40,7 +40,7 @@ class GenerationTests(unittest.TestCase):
             self.assertTrue(np.array_equal(zones,bz))
             self.assertTrue(all(np.allclose(x,y,rtol=0,atol=1e-11) for x,y in zip(mesh,bm)))
             self.assertLess(case['fine_cells'],1000000)
-            self.assertEqual(math.prod(sum(c) for c in counts),case['fine_cells'])
+            self.assertEqual(int(np.prod([sum(c) for c in counts])),case['fine_cells'])
             self.assertNotIn('epsi',cards); self.assertNotIn('epso',cards)
             self.assertEqual(cards['gendir'],'"/usr/projects/data/nuclear/ndi/special/endf8_ss/gendir.ss"')
             blocks=re.split(r'^T\s*$',path.read_text(),flags=re.M)
@@ -236,7 +236,7 @@ class ExecutionTests(unittest.TestCase):
             self.assertTrue(all(r['solver_iteration_time_ratio']!='' for r in collect.pairwise(rows)))
             out=d/'results'
             result=subprocess.run([sys.executable,str(STUDY/'scripts/collect.py'),'--study',str(d),
-                                   '--config',str(cp),'--attempt','synthetic','--output',str(out)],capture_output=True,text=True)
+                                   '--config',str(cp),'--attempt','synthetic','--output',str(out)],universal_newlines=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
             self.assertEqual(result.returncode,0,result.stderr)
             self.assertTrue((out/'report.md').is_file())
             self.assertEqual(len(list(out.glob('*.png'))),3)
@@ -260,7 +260,7 @@ class ExecutionTests(unittest.TestCase):
             capture=d/'captured.jsonl'
             env=os.environ.copy(); env['PATH']=str(d)+os.pathsep+env['PATH']; env['FNS_TEST_CAPTURE']=str(capture)
             result=subprocess.run([sys.executable,str(STUDY/'scripts/submit.py'),'--study',str(d),
-                '--resources',str(rp),'--pilot','--account','synthetic-account','--collect-after','--submit'],env=env,capture_output=True,text=True)
+                '--resources',str(rp),'--pilot','--account','synthetic-account','--collect-after','--submit'],env=env,universal_newlines=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
             self.assertEqual(result.returncode,0,result.stderr)
             commands=[json.loads(line) for line in capture.read_text().splitlines()]
             self.assertEqual(len(commands),2)
@@ -271,7 +271,7 @@ class ExecutionTests(unittest.TestCase):
             self.assertEqual(json.loads(snapshots[0].read_text())['account'],'synthetic-account')
 
     def test_submission_dry_run_does_not_launch(self):
-        r=subprocess.run([sys.executable,str(STUDY/'scripts/submit.py'),'--pilot','--collect-after'],capture_output=True,text=True)
+        r=subprocess.run([sys.executable,str(STUDY/'scripts/submit.py'),'--pilot','--collect-after'],universal_newlines=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
         self.assertEqual(r.returncode,0,r.stderr)
         self.assertIn('--ntasks=112',r.stdout); self.assertIn('--mem=64G',r.stdout)
         self.assertIn('--time=08:00:00',r.stdout); self.assertIn('--array=0%1',r.stdout)

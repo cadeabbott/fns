@@ -20,6 +20,7 @@ The reduced geometry includes only the 30.48 cm concrete pedestal below the
 7.62 cm steel base, with the full steel shield and cassette loading.
 
 Python generation/rendering/postprocessing needs NumPy and Matplotlib.
+Python 3.6: NumPy 1.19.5 and Matplotlib 3.3.4 (see requirements.txt).
 Slurm launch/timing uses Python's standard library; configure site modules in
 keff/parameter_study/slurm/site_env.sh. requests are 112 ranks/1 node/8 hours/64G.
 Account/partition may be set in resources.json or passed to submit.py.
