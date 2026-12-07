@@ -46,6 +46,18 @@ sbatch --array=0 --time=00:30:00 run.sbatch pilot_001
 
 Indices follow coarse, medium, fine; within each mesh, 30, 70, 250 groups; within each group, S8 then S16. Outputs are in `cases/<case>/raw/<label>/`. The job saves its input, solver output and exit code. There is no wall-time tracking. Existing run directories cause submission tasks to stop rather than overwrite data; use a fresh label when rerunning.
 
+## Rerun the fine 250-group cases
+
+For just `fine_g250_s08` and `fine_g250_s16`:
+
+```bash
+sbatch rerun_fine_250.sbatch
+```
+
+Each task requests an exclusive node, 112 ranks, 8 hours, and **all available node memory** (`--mem=0`) instead of the original 64 GB. The two cases run sequentially. Add the same required module loads as in `run.sbatch`, and pass any required account/partition options to `sbatch`.
+
+This script intentionally reuses each case's `raw/run_001/` directory, refreshes its input snapshot, and overwrites console output and exit status. It does not clean solver files; PARTISN overwrites its outputs. Only run it after the previous jobs for these cases have stopped. After both reruns finish, collect `run_001` normally to update the CSV and plots alongside the other 16 cases.
+
 ## Collect
 
 After all jobs finish:
