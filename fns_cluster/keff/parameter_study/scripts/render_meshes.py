@@ -8,6 +8,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import matplotlib.patheffects as pe
 from matplotlib.colors import ListedColormap, BoundaryNorm
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
@@ -22,7 +23,19 @@ from reference_geometry import read_deck, classify, box
 COLORS=['#B95B20','#83B9AD','#B6C3D0','#F0F5F8','#566475','#CBB898']
 LEGEND_EDGE='#536070'
 COARSE_LINE=dict(color='#253342',linewidth=.35,linestyle='-',alpha=.75)
-FINE_LINE=dict(color='#536070',linewidth=.40,linestyle='--',alpha=.40)
+FINE_LINE=dict(color='#536070',linewidth=.40,linestyle='--',alpha=.70)
+
+
+def fine_line_style(detail=False):
+    style=dict(FINE_LINE)
+    if detail:
+        style.update(linewidth=.50,alpha=.80)
+    style['path_effects']=[
+        pe.Stroke(linewidth=1.2 if detail else 1.0,foreground='white',
+                  alpha=.65 if detail else .55),
+        pe.Normal()]
+    return style
+
 LABELS=['Homogenized U-Al','Polyethylene','Aluminum','Air','Steel','Concrete']
 CMAP=ListedColormap(COLORS)
 NORM=BoundaryNorm(np.arange(.5,7),6)
@@ -49,13 +62,15 @@ def draw(ax,mesh,counts,zones,view,deck,limits=None):
     h,v,n,pos=view
     hf,vf,data=section(mesh,counts,zones,view,deck)
     ax.pcolormesh(hf,vf,data,cmap=CMAP,norm=NORM,shading='flat',rasterized=True)
-    # Solid coarse planes; muted, translucent dashed fine subdivisions.
+    # Solid coarse planes; fine dashes have a translucent white halo for
+    # contrast on steel as well as the light materials.
     fh=hf[~np.isclose(hf[:,None],mesh[h][None,:],rtol=0,atol=1e-9).any(axis=1)]
     fv=vf[~np.isclose(vf[:,None],mesh[v][None,:],rtol=0,atol=1e-9).any(axis=1)]
     ax.vlines(mesh[h],vf[0],vf[-1],**COARSE_LINE)
     ax.hlines(mesh[v],hf[0],hf[-1],**COARSE_LINE)
-    ax.vlines(fh,vf[0],vf[-1],**FINE_LINE)
-    ax.hlines(fv,hf[0],hf[-1],**FINE_LINE)
+    fine_style=fine_line_style(detail=limits is not None)
+    ax.vlines(fh,vf[0],vf[-1],**fine_style)
+    ax.hlines(fv,hf[0],hf[-1],**fine_style)
     ax.set(xlim=(hf[0],hf[-1]),ylim=(vf[0],vf[-1]),aspect='equal',
            xlabel='xyz'[h]+' (cm)',ylabel='xyz'[v]+' (cm)')
     if limits: ax.set(xlim=limits[0],ylim=limits[1])
@@ -64,7 +79,7 @@ def draw(ax,mesh,counts,zones,view,deck,limits=None):
 
 def legend(fig):
     handles=[Patch(facecolor=c,edgecolor=LEGEND_EDGE,label=l) for c,l in zip(COLORS,LABELS)]
-    handles += [Line2D([0],[0],**COARSE_LINE,label='Coarse planes'),Line2D([0],[0],**FINE_LINE,label='Added fine planes')]
+    handles += [Line2D([0],[0],**COARSE_LINE,label='Coarse planes'),Line2D([0],[0],**fine_line_style(),label='Added fine planes')]
     fig.legend(handles=handles,loc='lower center',ncol=4,frameon=False,fontsize=9,bbox_to_anchor=(.5,.015))
 
 
