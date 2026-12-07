@@ -3,7 +3,19 @@
 - `paper/main.tex`: the complete paper for internal Overleaf, with tables inline. Figures and references are separate.
 - `fns_cluster/templates/`: the three MCNP reference inputs and prepared PARTISN template.
 - `fns_cluster/keff/parameter_study/`: 18 inputs, mesh previews, and the three workflow files below.
+- `fns_cluster/keff/selected_model/`: M0/M1/M2 MCNP reference runs and a place for the selected D2 input.
 - `fns_cluster/leakage/`: saved controls for the later leakage study.
+
+## Run the MCNP references
+
+The script loads `mcnp6` and uses `mcnp6.mpi`. From the repository root:
+
+```bash
+cd fns_cluster/keff/selected_model
+sbatch run_mcnp.sbatch run_001
+```
+
+This queues M0, M1 and M2 with **112 ranks per simulation**. See the [reference-run instructions](fns_cluster/keff/selected_model/README.md). D2 is reserved until its settings are selected.
 
 ## Run the k-effective study
 
