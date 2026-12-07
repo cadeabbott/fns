@@ -186,7 +186,7 @@ def write_input(path, mesh, counts, zones, materials, densities, level):
     im, jm, km = [len(edges)-1 for edges in mesh]
     it, jt, kt = [sum(axis) for axis in counts]
     with path.open("w") as f:
-        f.write(f"1 0 0\nFNS M2 pedestal - D2 candidate - mesh level {level}\n")
+        f.write(f"1     0     0\nFNS M2 pedestal - D2 candidate - mesh level {level}\n")
         f.write("/ BLOCK 1\nigeom=x-y-z mt=6 nzone=6 niso=0\n")
         f.write(f"im={im} it={it} jm={jm} jt={jt} km={km} kt={kt}\n")
         f.write(f"isn={SN} ngroup={NGROUP}\n")

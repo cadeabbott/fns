@@ -22,7 +22,7 @@
     {
       "model_id": "D2",
       "path": "templates/partisn/d2_reduced/input.inp",
-      "sha256": "62c6af05504022a86c49d6011a501fe0e6b0d47df9381e3708c651061df82515",
+      "sha256": "8f72171fc4bbfe40bab3eb8cfe0c59e99389bc7a6c60a8792456322f7ac7ec02",
       "description": "Pedestal-matched coarse candidate with user-supplied endf8_ss binding; EPSI/EPSO omitted; no transport run."
     }
   ],
@@ -30,5 +30,5 @@
   "geometry_builder": "tools/build_partisn_template.py",
   "geometry_checker": "tools/verify_geometry.py",
   "results_included": false,
-  "updated": "2026-12-04"
+  "updated": "2026-12-07"
 }

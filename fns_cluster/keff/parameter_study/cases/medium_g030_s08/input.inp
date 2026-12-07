@@ -1,4 +1,4 @@
-1 0 0
+1     0     0
 FNS M2 pedestal - D2 candidate - mesh level 2
 / BLOCK 1
 igeom=x-y-z mt=6 nzone=6 niso=0

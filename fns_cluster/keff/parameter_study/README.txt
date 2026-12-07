@@ -91,6 +91,16 @@ or nuclear-data uncertainty. Select the final model only after reviewing all
 convergence/cost evidence, then fill ../selected_model/selection.json.
 
 REPRODUCIBILITY AND RERUNS
+The PARTISN control header is exactly "1     0     0" (five spaces between
+entries), as confirmed by the user on the installed executable.
+Repository input fixes include regenerated inputs and updated hashes. After a
+clean Git pull, running generate.py is optional: matching files are left as-is.
+If tracked case inputs were edited locally, Git may stop the pull; preserve
+those changes before resolving the affected files. Do not delete cases/ to
+update inputs, because it can contain raw runs. The generator refuses conflicting
+content rather than overwriting it. Existing raw/<attempt>/input.inp snapshots
+are not changed by a pull or regeneration; new executions need new attempt IDs.
+
 manifest.json records ordered indices, input hashes, counts and settings. The
 runner copies the input into cases/<case_id>/raw/<attempt>/ and refuses to reuse
 an attempt directory. For a rerun use --attempt run_002; collect the same label.

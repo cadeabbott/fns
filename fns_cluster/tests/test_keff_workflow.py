@@ -32,6 +32,7 @@ class GenerationTests(unittest.TestCase):
         bm,bc,bz=read_partisn(ROOT/'templates/partisn/d2_reduced/input.inp')
         for case in manifest['cases']:
             path=STUDY/case['path']/'input.inp'
+            self.assertEqual(path.read_text().splitlines()[0], '1     0     0')
             mesh,counts,zones=read_partisn(path); cards=input_cards(path)
             combinations.add((case['mesh'],case['energy_groups'],case['quadrature_order']))
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),case['input_sha256'])
