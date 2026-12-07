@@ -7,40 +7,38 @@
 #SBATCH --mem=64G
 #SBATCH --array=0-17%1
 #SBATCH --output=slurm-%A_%a.out
-set -euo pipefail
+
 # Submit from this directory: sbatch run.sbatch run_001
-# Add any required module loads here. Pass --account/--partition to sbatch.
+# Add any required module loads here.
+set -euo pipefail
 export OMP_NUM_THREADS=1
-STUDY="${SLURM_SUBMIT_DIR:-$PWD}"
-CLUSTER="$(cd "$STUDY/../.." && pwd)"
-ATTEMPT="${1:-run_001}"
-[[ "$ATTEMPT" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || { echo 'Invalid run label'; exit 2; }
-CASES=()
+
+study_directory="$SLURM_SUBMIT_DIR"
+executable="$study_directory/../../partisn_ln"
+run_label="${1:-run_001}"
+
+# Case order: coarse/medium/fine, then 30/70/250 groups, then S8/S16.
+cases=()
 for mesh in coarse medium fine; do
     for groups in 030 070 250; do
-        for sn in 08 16; do CASES+=("${mesh}_g${groups}_s${sn}"); done
+        for order in 08 16; do
+            cases+=("${mesh}_g${groups}_s${order}")
+        done
     done
 done
-INDEX="${SLURM_ARRAY_TASK_ID:?Submit as a Slurm array}"
-[[ "$INDEX" =~ ^[0-9]+$ ]] && (( INDEX < 18 )) || { echo 'Invalid array index'; exit 2; }
-CASE="$STUDY/cases/${CASES[$INDEX]}"
-[[ -f "$CASE/input.inp" ]] || { echo "Missing input: $CASE/input.inp"; exit 2; }
-[[ -x "$CLUSTER/partisn_ln" ]] || { echo "Missing executable: $CLUSTER/partisn_ln"; exit 2; }
-[[ -r /usr/projects/data/nuclear/ndi/special/endf8_ss/gendir.ss ]] || { echo 'Cannot read GENDIR'; exit 2; }
-mkdir -p "$CASE/raw"
-RUN="$CASE/raw/$ATTEMPT"
-# Exclusive creation protects earlier runs. Use a new label to rerun cases.
-mkdir "$RUN" || { echo "Run already exists: $RUN"; exit 2; }
-cp "$CASE/input.inp" "$RUN/input.inp"
-ln -s "$CLUSTER/partisn_ln" "$RUN/partisn_ln"
-cd "$RUN"
-SECONDS=0
-finish() {
-    code=$?
-    trap - EXIT
-    printf '%s\n' "$SECONDS" > wall_seconds.txt
-    printf '%s\n' "$code" > exit_code.txt
-    exit "$code"
-}
-trap finish EXIT
-srun --ntasks="${SLURM_NTASKS:-112}" ./partisn_ln input.inp > stdout.txt 2> stderr.txt
+case_name="${cases[$SLURM_ARRAY_TASK_ID]}"
+case_directory="$study_directory/cases/$case_name"
+run_directory="$case_directory/raw/$run_label"
+
+# mkdir fails if this run already exists, so earlier outputs are preserved.
+mkdir -p "$case_directory/raw"
+mkdir "$run_directory"
+cp "$case_directory/input.inp" "$run_directory/input.inp"
+cd "$run_directory"
+
+# Save only the exit status. Runtime is read from PARTISN's own output.
+set +e
+srun --ntasks=112 "$executable" input.inp > stdout.txt 2> stderr.txt
+exit_code=$?
+printf '%s\n' "$exit_code" > exit_code.txt
+exit "$exit_code"

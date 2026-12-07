@@ -1,0 +1,811 @@
+% Overleaf: select main.tex as the main document and use pdfLaTeX.
+% Official ANS anstrans.cls and ans.bst are included, unchanged.
+\documentclass{anstrans}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{balance}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\raggedbottom
+% Preserve the ANS heading styles with a three-level section hierarchy.
+\makeatletter
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}
+  {-\baselineskip}{.75\baselineskip}{\reset@font\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{0pt}
+  {-.75\baselineskip}{.5\baselineskip}{\reset@font\itshape}}
+\makeatother
+\setlist[itemize]{leftmargin=1.15em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.4em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\newcommand{\keff}{\ensuremath{k_{\mathrm{eff}}}}
+\newcommand{\TBD}{\textit{TBD}}
+\newcommand{\deliverable}[1]{\par\noindent\textbf{Planned evidence.} #1\par}
+\newcommand{\draftnote}[1]{\par\noindent\textit{Drafting note: #1}\par}
+\newcommand{\placeholder}[2]{%
+  \fbox{\parbox[c][#1][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering #2}}}
+\title{Deterministic Modeling and Leakage Moments of the Flexible Neutron Source}
+\author{Cade Abbott\textsuperscript{1}, Austin Williams\textsuperscript{1}, Jawad Moussa\textsuperscript{2}, and Sandra Bogetic\textsuperscript{1}}
+\institute{\textsuperscript{1}Department of Nuclear Engineering, University of Tennessee, Knoxville, Tennessee, USA\\
+\textsuperscript{2}Los Alamos National Laboratory, Los Alamos, New Mexico, USA}
+% Add the corresponding author's verified email with \email{...} when ready.
+\hypersetup{pdftitle={FNS Conference Paper},
+  pdfauthor={Cade Abbott; Austin Williams; Jawad Moussa; Sandra Bogetic}}
+\begin{document}
+% anstrans automatically makes the title; do not call \maketitle again.
+\section{Abstract}
+This work develops a deterministic representation of the Flexible Neutron
+Source (FNS) for comparison with Monte Carlo neutron transport calculations.
+An existing MCNP model provides the starting geometry. The paper describes
+the replacement of cylindrical fuel elements with square representations,
+the reduction of the surrounding computational domain, and the construction
+of a Cartesian mesh for PARTISN. A staged comparison is organized to assess
+the effects of these changes on the effective multiplication factor before
+comparing the two transport methods on the same reduced geometry. The
+assessment includes nuclear-data consistency, resonance self-shielding,
+thermal upscattering, spatial and energy resolution, and angular quadrature.
+The leakage comparison concerns time-gated leakage-neutron count
+moments driven by intrinsic uranium spontaneous fission, initially at one
+gate duration. Numerical-control studies examine the effects of time
+stepping, convergence tolerances, and iteration limits on those moments and
+on runtime. Future work extends the study to three-dimensional sensitivity
+and uncertainty calculations, an external interrogation source, physical
+measurements, and a hybrid deterministic--Monte Carlo detector-response
+calculation.
+
+\section{Introduction}
+The Flexible Neutron Source (FNS) at the University of Tennessee, Knoxville,
+is a reconfigurable subcritical assembly intended to support neutron-spectrum
+studies, nuclear-data benchmarking, and experimental assessment of computational
+design methods. Its modular construction permits different arrangements of
+multiplying, moderating, and reflecting materials within three assemblies of
+25 cassettes each. Williams describes the facility, its Monte Carlo modeling,
+and its characterization using neutron-fluctuation and activation measurements
+\cite{williams2026}. The configuration considered here uses natural-uranium
+metal slugs, aluminum cladding and structural components, polyethylene
+moderator, and an external steel reflector. This combination provides a
+heterogeneous, three-dimensional test problem for comparing Monte Carlo and
+deterministic neutron transport.
+
+This work develops a Cartesian deterministic representation of the FNS
+configuration for use with PARTISN, using an MCNP model supplied by Austin
+Williams as the starting point. Geometric simplifications adapt the reference
+model to a Cartesian mesh and define a common computational domain for the
+two transport methods. Their construction is described in Model Preparation.
+
+This work has three objectives: to develop the deterministic FNS model;
+to assess the effects of geometric simplifications and numerical resolution
+on the effective multiplication factor and computational cost; and to compare
+time-gated leakage-neutron count moments calculated with MCNP and PARTISN.
+The numerical studies address spatial, energy, and angular resolution,
+together with the time-stepping and iterative convergence controls used in
+the moment calculations.
+
+The initial moment comparison uses the uranium's intrinsic spontaneous-fission
+source and counts neutrons escaping the computational domain. Comparisons of
+\keff\ provide an initial consistency check on the fuel homogenization and
+domain reduction, while leakage moments provide a separate test of the
+response needed for neutron-noise analysis. External interrogation, measured
+detector responses, three-dimensional sensitivity and uncertainty analysis,
+and a hybrid deterministic--Monte Carlo detector calculation are reserved
+for future work.
+
+% Add the paper-organization paragraph after the remaining sections are written.
+\section{Background}
+\subsection{Monte Carlo and Deterministic Transport}
+MCNP and PARTISN provide complementary numerical treatments of neutron
+transport. MCNP samples particle histories, including flight distances,
+collisions, and secondary-particle production, to estimate transport
+responses \cite{kulesza2022}. PARTISN solves the multigroup transport equation
+on a spatial mesh, using discrete ordinates to represent angular dependence
+\cite{partisnpackage}. Both approaches can solve the multiplication
+eigenvalue problem, but they introduce different numerical errors:
+Monte Carlo estimates have sampling uncertainty, whereas deterministic
+solutions depend on spatial, angular, and energy discretization and
+iterative convergence. A comparison therefore requires consistent physical
+models and nuclear data as well as numerical convergence.
+
+Neutron-count fluctuations require information beyond the mean flux and
+\keff. Neutrons descending from the same source or induced-fission event
+share a common ancestry, producing correlations in their subsequent
+histories. An analog Monte Carlo calculation can retain those histories and
+estimate count statistics from leakage or detection events. Alternatively,
+deterministic equations can be solved directly for the moments of the
+underlying stochastic process. Thus, a deterministic solution method does
+not imply that only the mean neutron population is represented
+\cite{pazsitpal2008,moussa2024}.
+
+\subsection{Stochastic Neutron Transport and Count Moments}
+The foundational treatments of P\'al \cite{pal1958} and Bell
+\cite{bell1965} describe multiplying neutron populations as branching
+processes. Their backward formulation conditions the response on the
+position, energy, direction, and birth time of an initiating neutron and
+accounts for the possible outcomes of its first interaction. Fission
+couples the descendant chains and makes the probability-generating-function
+equation nonlinear. Differentiating the generating function yields a
+hierarchy of moment equations; at each order, the transport equation is
+linear in the unknown moment, with additional source terms constructed
+from lower-order moments and fission-multiplicity information
+\cite{bell1965,pazsitpal2008}.
+
+The observable must be specified within this formulation. The number of
+neutrons present at an instant, the cumulative number of fissions, and the
+number of neutrons counted during a finite time gate are distinct random
+variables. Mu\~noz-Cobo, Perez, and Verdu \cite{munozcobo1987} developed the
+P\'al--Bell approach for detector-counting statistics, deriving the
+Feynman-$Y$ and covariance functions with spatial and spectral dependence.
+For leakage counts, the counting response is imposed at the boundary:
+an escaping neutron contributes if its crossing lies within the specified
+time and energy window. The response to an intrinsic random source then
+combines individual-chain responses with the source-event rate, emission
+multiplicity, and spatial and energy distributions \cite{moussa2024}.
+These source characteristics influence count correlations as well as the
+mean count rate.
+
+\subsection{Feynman-$Y$ and Time-Gated Counts}
+The variance-to-mean method originates in the work of Feynman,
+de Hoffmann, and Serber \cite{feynman1956}, who related neutron-intensity
+fluctuations to fission-neutron multiplicity. Let $N_T$ denote the number of
+counts in a gate of duration $T$. The Feynman-$Y$ function is the
+variance-to-mean excess,
+\begin{equation}
+Y(T)=\frac{\operatorname{Var}(N_T)}{\mathbb{E}[N_T]}-1,
+\qquad \mathbb{E}[N_T]>0.
+\label{eq:background_y}
+\end{equation}
+A Poisson count distribution has $Y=0$; correlated emissions and fission
+branching can produce an excess variance. With factorial moments
+$F_1(T)=\mathbb{E}[N_T]$ and
+$F_2(T)=\mathbb{E}[N_T(N_T-1)]$, the same quantity is
+$Y(T)=F_2(T)/F_1(T)-F_1(T)$.
+
+For stationary counting in a subcritical system described by a single
+prompt decay mode, the familiar gate-time dependence is
+\begin{equation}
+Y(T)=Y_\infty\left[1-\frac{1-e^{-\alpha T}}{\alpha T}\right],
+\qquad \alpha>0,
+\label{eq:background_singlemode}
+\end{equation}
+where $\alpha$ is the positive decay rate and $Y_\infty$ is the asymptotic
+excess variance \cite{pazsitpal2008}. Spatial and energy dependence, delayed
+neutrons, and source statistics can require a more general description
+\cite{munozcobo1987,pazsitpal2008}. Accordingly, a gate-dependent moment
+calculation does not require imposing this single-mode form. In this work,
+the count observable is leakage through the computational boundary with
+unit counting efficiency. A physical detector response additionally depends
+on transport outside that boundary and on the detector's acceptance and
+time response.
+
+\subsection{PARTISN Moment Calculations}
+PARTISN's stochastic-neutronics capabilities include calculations of neutron
+population and cumulative-fission moments. Davis-Fichtl and Prinja
+\cite{davisfichtl2017} derived and implemented full phase-space equations
+for cumulative-fission moments. Moussa, Prinja, Hart, and Davis
+\cite{moussa2023} extended this computational approach to leakage-neutron
+count moments. Moussa's dissertation \cite{moussa2024} presents the
+backward count equations and their implementation in PARTISN, including
+time-gated boundary responses and the first four raw moments. Raw moments
+and factorial moments contain equivalent information but require explicit
+conversion when forming a count variance or Feynman-$Y$ value.
+
+Abbott et al.\ \cite{abbott2026} subsequently compared the PARTISN
+count-moment implementation with analog MCNP calculations in three
+numerical experiments: a source-normalization check in a void sphere,
+leakage moments in multiplying $^{235}$U and $^{239}$Pu spheres, and
+gate-dependent moments and Feynman-$Y$ behavior in those systems. MCNP
+leakage-event timestamps were obtained with PTRAC and binned into counting
+gates, whereas PARTISN computed the moments directly. These spherical
+studies provide the immediate benchmarking context for the present work.
+The FNS extends the comparison to a heterogeneous, moderated assembly in
+three-dimensional Cartesian geometry, for which model preparation and
+multigroup treatment are integral parts of the transport comparison.
+
+\section{Model Preparation}
+\subsection{Geometry Preparation}
+\subsubsection{Reference Configuration and Model Sequence}
+The reference lattice contains $5\times5\times3=75$ positions with pitches
+of 17.78, 17.78, and 27.94 cm along $x$, $y$, and $z$, respectively; $y$ is
+the vertical direction. A fully loaded cassette contains 32 slugs aligned
+along $z$ in 16 channels, with two slugs per channel, and four additional
+slugs aligned along $y$ in a second polyethylene block. The partially loaded
+cassette contains the same 32 horizontal slugs, with solid polyethylene in
+place of the four vertical slugs. The other two cassette types contain
+polyethylene or air, while retaining their aluminum cassette and frame.
+The modeled configuration comprises 46 full, 22 partial, five polyethylene,
+and two air cassettes, corresponding to 2,360 fuel elements.
+
+The full model includes the aluminum structure, internal air regions,
+steel reflector and access-channel liners, a 7.62-cm steel base plate,
+and a concrete support and floor. Its outer boundary is a 300-cm cube.
+Figure~\ref{fig:geometry} compares three MCNP geometries: M0, the cylindrical
+reference; M1, the full model with homogeneous square elements; and M2, the
+reduced model. D2 denotes the corresponding Cartesian
+deterministic representation of M2. The M0--M1 comparison isolates the
+element conversion; M1--M2 isolates the selected environmental reduction;
+and M2--D2 compares transport methods on the same physical domain.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/model_comparison.pdf}
+\caption{FNS model sequence in the $x$--$y$ plane at $z=33.02$ cm.
+Panels (a)--(c) show the full reference, homogenized, and reduced geometries
+on common axes; dashed red lines mark the computational boundaries.
+Panels (d)--(f) enlarge the cassette outlined in blue above, revealing the
+cylindrical natural-uranium elements (gold) and separate aluminum cladding in M0
+and the homogenized U--Al prisms (dark orange) in M1 and M2. The reduced domain includes the
+steel base plate and concrete pedestal.}
+\label{fig:geometry}
+\end{figure*}
+
+\subsubsection{Equal-Volume Rectangular Fuel Elements}
+Each reference element consists of a uranium cylinder of radius
+$r_U=1.17$ cm and length $L_U=9.96$ cm inside an aluminum-clad cylinder
+of outer radius $R=1.27$ cm and length $L=10.16$ cm. Thus, the model
+includes a 0.10-cm radial aluminum layer and a 0.10-cm end cap at each end.
+The uranium and aluminum densities are $\rho_U=18.95$ and
+$\rho_{Al}=2.699\,\mathrm{g\,cm^{-3}}$, respectively.
+
+The replacement is a square-cross-section rectangular parallelepiped with
+side $s$, the same outer axial length $L$, and the same centerline and axial
+end positions as the clad cylinder. Conservation of its total outer volume
+gives
+\begin{equation}
+V_0=\pi R^2L=s^2L,\qquad s=\sqrt{\pi}R.
+\label{eq:side}
+\end{equation}
+For the input dimensions,
+\begin{align}
+s&=\sqrt{\pi}(1.27)\approx2.251\ \mathrm{cm},\\
+V_0&\approx51.48\ \mathrm{cm^3}.
+\end{align}
+The replacement dimensions are approximately
+$2.251\times2.251\times10.16$ cm, with the long axis
+oriented along either $z$ or $y$ to match the original element.
+Figure~\ref{fig:element} shows the transverse and axial sections of this
+conversion. The square is an equal-area replacement for the outer circle;
+it is neither an inscribed nor a circumscribed square.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/element_conversion.pdf}
+\caption{Fuel-element homogenization. The original
+element has a natural-uranium core (gold) and aluminum shell and end caps (gray).
+The replacement prism is a homogeneous U--Al mixture (dark orange). The dashed circle
+in panel (b) shows the original outer radius for comparison. Axes are in
+centimeters; transverse and longitudinal panels use different scales.}
+\label{fig:element}
+\end{figure*}
+
+\subsubsection{Material Homogenization and Atom Conservation}
+Volume preservation alone does not determine the mixture. The masses of
+uranium and cladding are first calculated from the original regions:
+\begin{align}
+V_U&=\pi r_U^2L_U\approx42.83\ \mathrm{cm^3},\\
+V_{Al}&=V_0-V_U\approx8.648\ \mathrm{cm^3},\\
+m_U&=\rho_U V_U\approx811.7\ \mathrm{g},\\
+m_{Al}&=\rho_{Al}V_{Al}\approx23.34\ \mathrm{g}.
+\end{align}
+The aluminum volume includes both the cylindrical shell and the end caps.
+Spreading these masses uniformly over $V_0$ gives
+\begin{equation}
+\rho_h=\frac{m_U+m_{Al}}{V_0}
+\approx16.22\ \mathrm{g\,cm^{-3}}.
+\end{equation}
+The uranium and aluminum mass fractions in the mixture are
+\begin{align}
+w_U&=\frac{m_U}{m_U+m_{Al}}\approx0.9720,\\
+w_{Al}&=\frac{m_{Al}}{m_U+m_{Al}}\approx0.02795.
+\end{align}
+For uranium isotope $i$ with original uranium-material mass fraction
+$f_i$, its mixture mass fraction is $w_i=w_U f_i$. The original uranium
+fractions are $f_{234}=0.000057$, $f_{235}=0.007204$, and
+$f_{238}=0.992739$. Aluminum is represented as $^{27}$Al. Appendix A
+lists the resulting mixture and the other active model materials.
+
+For isotope molar mass $A_i$ and Avogadro constant $N_A$, the number of
+uranium-isotope atoms before and after homogenization is
+\begin{align}
+N_i^{(0)}&=\frac{\rho_U V_U f_i}{A_i}N_A,\\
+N_i^{(h)}&=\frac{\rho_h V_0 w_i}{A_i}N_A
+          =\frac{m_Uf_i}{A_i}N_A=N_i^{(0)}.
+\label{eq:atoms}
+\end{align}
+The same calculation gives
+$N_{Al}^{(h)}=m_{Al}N_A/A_{Al}=N_{Al}^{(0)}$.
+Thus, the conversion preserves each isotope inventory, not merely the
+total mass. Its homogeneous number density is
+$n_i^{(h)}=N_i^{(0)}/V_0$.
+
+The same transformation is applied to every fuel element without changing
+the cassette loading. Uranium and slug cladding form one homogeneous
+material; cassette and frame aluminum remain explicit.
+
+All replacement prisms remain inside their original polyethylene-block
+envelopes and do not overlap one another. Because their total occupied
+volume is preserved, the corresponding polyethylene volume is preserved
+as well. The spatial distribution of uranium, aluminum, and adjacent
+polyethylene is nevertheless changed. The conversion therefore conserves
+matter while introducing a geometric and material-homogenization
+approximation whose transport effect must be evaluated using M0 and M1.
+
+\subsubsection{Computational Domain Reduction}
+For a leakage calculation, the computational boundary defines the surface
+at which escaping neutrons are counted. The reference model includes room
+air, extended support structures, and the concrete floor. The reduced model
+places the boundary on a compact rectangular envelope around the assembly,
+steel reflector, base plate, and concrete pedestal. This reduces the
+Cartesian mesh extent and gives MCNP and PARTISN the same escape surface.
+
+The reduced geometry includes the 7.62-cm steel plate and 30.48-cm concrete
+pedestal beneath the assembly. Both are cropped laterally to the steel
+shield's footprint. The surrounding room air and the concrete floor below
+the pedestal are excluded. The cassette loading, internal materials,
+reflector, and access channels are unchanged. The resulting domain spans
+$-29.67\leq x\leq116.03$ cm, $-39.37\leq y\leq116.03$ cm, and
+$-29.67\leq z\leq110.95$ cm, giving dimensions of
+$145.70\times155.40\times140.62$ cm. A vacuum condition is applied at the
+outer boundary. Comparing M1 and M2 assesses the effect of this reduction
+on multiplication before the two transport methods are compared on the
+reduced domain.
+
+\subsubsection{Cartesian Representation}
+After homogenization, the material boundaries are aligned with the Cartesian
+axes. Coarse mesh planes are placed at the distinct material interfaces,
+and each resulting region is assigned its material composition and density.
+These intervals are subdivided to study spatial convergence. The MCNP and
+PARTISN representations use the same materials and physical boundary;
+energy discretization, angular quadrature, and iterative solution controls
+are treated separately below.
+\subsection{Nuclear Data and Numerical Methods}
+\subsubsection{Consistent Physics Across the Codes}
+\begin{itemize}
+\item Record isotope compositions, densities, temperatures, evaluated-data
+releases, and the exact continuous-energy and multigroup library identifiers.
+Explain any differences in the data available to the two codes.
+\item Document resonance self-shielding treatment, group boundaries,
+weighting spectra, and material-dependent processing assumptions. Identify
+which libraries provide the required self-shielded data.
+\item Document thermal upscattering and any applicable bound-atom thermal
+scattering treatment. Check both data availability and solver settings;
+do not infer consistency from agreement in \keff\ alone.
+\item Record fission spectra, neutron yields, scattering expansion order,
+boundary conditions, and other relevant physics options. Keep data and
+geometry fixed when studying solver resolution.
+\end{itemize}
+\deliverable{A compact data-and-physics table with one column per code and
+an explicit column for known differences. Cite the actual library and
+processing documentation, with version or revision identifiers.}
+
+\subsubsection{Eigenvalue Calculation and Run Records}
+\begin{itemize}
+\item For MCNP, record histories per cycle, inactive and active cycles,
+source convergence evidence, independent repeats if used, the estimated
+\keff\ standard uncertainty, and timing.
+\item For PARTISN, record spatial cell counts, energy groups, quadrature
+family and order, actual direction count, scattering order, convergence
+tolerances, iteration limits, achieved residuals, and termination status.
+\item For every timed case, retain hardware, process/thread counts, code
+build, and precision. For PARTISN, use the reported solver iteration
+time. Define the timer used for MCNP so the scope of any runtime comparison
+is explicit.
+\end{itemize}
+
+\section{Eigenvalue Results and Runtime}
+\subsection{Discretization Study and Computational Cost}
+Assess spatial, angular, and energy resolution using the reduced geometry
+M2 and its deterministic representation D2. Present the parameter-study
+results before selecting the configuration used for subsequent calculations.
+\begin{itemize}
+\item \textbf{Coarse and fine spatial meshes:} vary the coarse-mesh layout
+and fine subdivisions, retaining every material interface for a pure
+resolution study. Report coarse intervals, fine cells, \keff, and runtime.
+If a coarser representation changes material boundaries, identify it as a
+separate geometry approximation.
+\item \textbf{Energy groups:} compare the available group structures with
+consistent data processing where possible. Record the library, shielding,
+thermal treatment, and group boundaries for each case. Separate processing
+changes from the effect of group count.
+\item \textbf{Angular quadrature:} vary the discrete-ordinates quadrature,
+reporting family, order, direction count, \keff, and runtime. Keep the
+scattering expansion fixed or identify its variation separately.
+\item Compare individual refinements and a combined refinement to identify
+compensating errors. Retain failed, unconverged, and cap-limited cases with
+explicit status in the study records.
+\end{itemize}
+\deliverable{Resolution curves and an accuracy-versus-runtime plot, with
+an associated settings table. Identify the reference used to define
+$\Delta k$ and the numerical evidence supporting each candidate's accuracy.}
+
+\subsection{Selected Deterministic Configuration}
+State the selected energy-group structure, coarse mesh, fine subdivisions,
+quadrature, scattering order, convergence tolerances, and iteration limits.
+Explain the accuracy/runtime tradeoff using the parameter-study results.
+Use this configuration as the common model for the leakage calculations;
+assess the additional time-stepping and moment-convergence controls in the
+leakage study.
+\deliverable{A compact selected-settings table and a marked point on the
+accuracy-versus-runtime plot. Record the selected run identifier and its
+input in the calculation archive. Selection is based on the demonstrated
+tradeoff, rather than an assumption that the finest case is always required.}
+
+\subsection{Final Eigenvalue Comparison and Runtime}
+Use Table~\ref{tab:keff} to compare the original MCNP geometry M0, the
+homogenized full geometry M1, the reduced geometry M2, and the selected
+PARTISN configuration D2. Compare M1--M0 (element homogenization), M2--M1
+(domain reduction), M2--M0 (combined change), and D2--M2 (transport methods
+on the common reduced geometry). Express differences as
+\begin{equation}
+\Delta k_{\mathrm{pcm}}=10^5(k_A-k_B).
+\end{equation}
+This is a difference in $k$, not a difference in reactivity. For independent
+MCNP estimates, use
+$\sigma_{\Delta k}=\sqrt{\sigma_A^2+\sigma_B^2}$;
+include covariance if the estimates are correlated.
+
+\begin{table}[htbp]
+\caption{Final Eigenvalue and Runtime Comparison}
+\label{tab:keff}
+\centering\small
+\begin{tabular}{llll}
+\toprule
+Model & \keff & MC $1\sigma$ & Runtime (s)\\
+\midrule
+M0 (MCNP) & \TBD & \TBD & \TBD\\
+M1 (MCNP) & \TBD & \TBD & \TBD\\
+M2 (MCNP) & \TBD & \TBD & \TBD\\
+D2 (selected) & \TBD & --- & \TBD\\
+\bottomrule
+\end{tabular}
+\end{table}
+The MCNP uncertainty entries describe sampling uncertainty. No statistical
+error bar is assigned to the deterministic result; the discretization and
+iteration evidence is reported in the preceding study. Nuclear-data
+uncertainty propagation for the three-dimensional model remains future work.
+
+Separate the runtime effect of simplifying MCNP geometry (M0 versus M2)
+from that of changing transport method (M2 versus D2). Report comparable
+accuracy targets, hardware, and ranks/threads. The PARTISN timing
+metric is solver iteration time; state the scope of the MCNP timer before
+quoting a speedup.
+\deliverable{The four-model table, pairwise differences with appropriate
+statistical uncertainties, and the final runtime comparison. This concludes
+the eigenvalue results and establishes the model used in the leakage study.}
+\section{Leakage-Count Moment Methods}
+\subsection{Common Source, Boundary, and Time Gate}
+\begin{itemize}
+\item Use M2 and D2 with the same physical leakage surface and no external
+interrogation source. Define a count as an escaping neutron crossing the
+outer boundary outward, with unit counting efficiency and no detector
+response weighting. Specify whether escape is terminal and how recrossings
+would be handled if the implementation permits them.
+\item Use the intrinsic spontaneous-fission source associated with uranium
+in the modeled FNS. Document the isotope contributions, spatial source
+distribution, event rate, emission spectrum, and multiplicity distribution.
+Distinguish fission events per second from emitted neutrons per second.
+\item State the induced-fission multiplicity treatment and prompt/delayed
+neutron conventions used in both calculations. Higher count moments require
+consistent source correlations, not just equal average source strengths.
+\item Begin with the proposed gate duration
+$T=1000$ shakes $=10^{-5}\,\mathrm{s}=10\,\mu\mathrm{s}$.
+Define whether the comparison uses stationary counts in a time window or
+counts from an isolated initiating event, and make both codes implement
+the same definition. Describe initialization and pre-gate history treatment.
+\end{itemize}
+
+\subsection{Moment Definitions and Normalization}
+Let $N_T$ be the number of leakage counts in a gate of duration $T$.
+Use explicit definitions so that raw, factorial, and factorial-divided-by-
+factorial conventions cannot be confused:
+\begin{align}
+F_1(T)&=\mathbb{E}[N_T],\\
+F_2(T)&=\mathbb{E}[N_T(N_T-1)],\\
+\operatorname{Var}(N_T)&=F_2(T)+F_1(T)-F_1(T)^2.
+\end{align}
+For $F_1(T)>0$, the corresponding variance-to-mean excess is
+\begin{equation}
+Y(T)=\frac{\operatorname{Var}(N_T)}{F_1(T)}-1
+    =\frac{F_2(T)}{F_1(T)}-F_1(T).
+\end{equation}
+If the code reports $\mathbb{E}[N_T(N_T-1)]/2$, convert it to $F_2$ before
+applying these equations. Document every conversion from per-source-event
+responses to physical time-gate statistics. One gate duration provides one
+point, not a Feynman-$Y$ profile.
+
+\subsection{MCNP and PARTISN Calculation Paths}
+\begin{itemize}
+\item \textbf{MCNP:} describe the analog leakage-event calculation, PTRAC
+records used, source-event timing, and gate construction. Identify the
+postprocessing implementation and how event histories and correlations
+are preserved. State history/gate counts and acquisition duration.
+\item Document statistical uncertainty for each reported moment. Check
+dependence between gates; use independent realizations or an appropriate
+batching method when estimating uncertainty. Propagate moment covariance
+when reporting uncertainty in $Y$.
+\item \textbf{PARTISN:} describe the actual leakage-moment formulation,
+response boundary condition, source normalization, time evolution, and
+mapping of solver outputs to $F_1$ and $F_2$. Cite the implementation or
+method reference used in the internal writeup.
+\item Explain why the eigenvalue runs and intrinsic-source moment runs
+answer different questions, even though they share the same material model.
+\end{itemize}
+
+\section{Leakage-Moment Results and Runtime}
+\subsection{Time-Stepping and Convergence Study}
+Use the selected eigenvalue configuration as the spatial, angular, and
+energy model. At the initial gate of $T=1000$ shakes, assess the moment
+solver's numerical controls and their effect on both accuracy and runtime.
+\begin{itemize}
+\item Compare \texttt{EFACT}=0.5 and 1 for the implemented
+Crank--Nicolson-based routine. Document its relationship to the time-step
+sequence for the code build used.
+\item Vary the maximum allowed time step, inner and outer iteration caps,
+and convergence tolerances. Record the actual time-step range and count,
+achieved residuals, cap hits, and any steps advanced after reaching a cap.
+\item Compare each moment and $Y$ against a tighter-convergence,
+time-refined reference at the same gate and source definition. Distinguish
+fully converged, cap-limited, incomplete, and failed cases.
+\item Check moment sensitivity to additional spatial, energy, or angular
+refinement; eigenvalue convergence alone does not establish count-moment
+convergence.
+\end{itemize}
+\deliverable{A control-study table and moment-error-versus-runtime plots,
+including \texttt{EFACT}, maximum time step, tolerances, caps, cap-hit counts,
+$F_1$, $F_2$, $Y$, and computational cost.}
+
+\subsection{Selected Controls and Matched Leakage Statistics}
+Choose the time-stepping and convergence settings using the preceding
+accuracy/cost study. Report the settings and their selection rationale.
+First evaluate the matched MCNP/PARTISN count moments at $T=1000$ shakes
+using the same source, leakage boundary, and counting convention. Compare
+$F_1$, $F_2$, and the derived $Y$, including MCNP statistical uncertainty
+and deterministic convergence evidence.
+
+\begin{table}[htbp]
+\caption{Matched Leakage Statistics at $T=1000$ Shakes ($10\,\mu\mathrm{s}$)}
+\label{tab:moments}
+\centering\small
+\begin{tabular}{lll}
+\toprule
+Quantity & MCNP M2 & PARTISN D2\\
+\midrule
+$F_1$ & \TBD\ with $1\sigma$ & \TBD\\
+$F_2$ & \TBD\ with $1\sigma$ & \TBD\\
+$Y$ & \TBD\ with $1\sigma$ & \TBD\\
+Solver runtime & \TBD & \TBD\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+If the single-gate check supports extending the calculation, use the selected
+PARTISN settings across a set of gate durations and re-bin the same master
+MCNP acquisition for those gates. Present $F_1(T)$, $F_2(T)$, and $Y(T)$
+together as one leakage-statistics comparison. Table~\ref{tab:moments}
+can then provide a representative point within the profile, rather than a
+separate result. Compare $Y$ explicitly: its dependence on a difference of
+moment terms can amplify discrepancies even when the individual moments
+appear close. Include moment covariance in MCNP uncertainty propagation
+and account for correlated gate estimates from a common acquisition.
+
+\deliverable{Selected-control settings, the initial matched-gate check,
+and, when supported, combined moment and Feynman-$Y$ panels with discrepancy
+plots. If the initial comparison remains unresolved, present the supported
+single-gate findings and defer the profile. No agreement at other gates is
+inferred from the initial point.}
+
+\subsection{Computational Cost of the Matched Comparison}
+For MCNP, report transport, PTRAC writing, and postprocessing costs. For
+PARTISN, report setup, moment solves, and postprocessing. Compare costs at
+stated accuracy targets in the same observable, distinguishing production
+cost from the exploratory parameter study.
+
+For a complete gate profile, charge the master MCNP acquisition once,
+plus processing for all gates. Compare this with the cost of all required
+PARTISN gate calculations. Report the summed solver runtime
+when separate gate cases run concurrently. Avoid counting the same MCNP
+transport repeatedly for each gate or presenting a single PARTISN gate's
+runtime as the cost of the entire profile.
+\deliverable{A runtime summary for the single-gate comparison and, if
+computed, the complete profile, with consistent phase and resource accounting.}
+
+\section{Discussion}
+\begin{itemize}
+\item Identify which conclusions the geometry and eigenvalue comparisons
+support, and which require independent moment evidence.
+\item Distinguish observed geometry effects, data differences, numerical
+errors, and Monte Carlo uncertainty. A discrepancy should be reported with
+its unresolved causes, not explained solely by a coincident \keff\ match.
+\item State the limitations of leakage counts as a surrogate for an
+external detector response. Trimming that preserves \keff\ may still
+change escape, return, and timing behavior.
+\item Summarize the accuracy/cost tradeoff demonstrated by the actual
+runs, including any inconclusive or nonconverged cases.
+\end{itemize}
+\section{Future Work}
+\subsection{Three-Dimensional Sensitivity and Uncertainty}
+Extend the intended SENSMG workflow to three-dimensional Cartesian
+$(x,y,z)$ calculations. Introduce the published SENSMG framework
+\cite{favorite2018} and identify the capabilities of the particular branch
+used in this project. Separate proposed development from capabilities
+already present in that branch.
+\begin{itemize}
+\item Specify the target responses and sensitivity quantities, the required
+forward/adjoint interfaces, and the data needed for uncertainty propagation.
+\item Verify the extension first on tractable three-dimensional cases,
+including direct perturbation comparisons, before applying it to the FNS.
+\item Propagate available nuclear-data covariance information to selected
+responses. Keep this uncertainty separate from discretization error,
+Monte Carlo statistics, and uncertain physical model parameters.
+\end{itemize}
+\deliverable{A verified three-dimensional sensitivity workflow and a
+response-specific uncertainty budget. These are future deliverables.}
+
+\subsection{External Interrogation and Physical Measurements}
+Introduce the proposed americium--beryllium (AmBe) source in a future FNS
+configuration; confirm the source designation and characteristics in the
+final report. Specify the measurement configuration, detector apparatus,
+source characterization, background treatment, gate definitions, and
+counting/electronics effects needed to compare measured and modeled
+statistics. Plan a physical measurement with an uncertainty assessment.
+The present intrinsic-source leakage calculation is a precursor to this
+detector-response comparison.
+
+\subsection{Full-Fidelity MCNP Detector Reference}
+Construct a full-system MCNP model of the measured configuration, including
+the source, FNS, surrounding materials relevant to neutron return, and
+detector response. Calculate the same time-gated neutron-count statistics
+as the experiment. Establish agreement at documented precision and record
+end-to-end runtime. This becomes the computational reference for assessing
+the proposed hybrid approach, rather than treating the trimmed leakage
+calculation as a detector benchmark.
+
+\subsection{Hybrid Deterministic--Monte Carlo Detector Response}
+Apply the hybrid approach previously derived and implemented for the
+author's ANS Mathematics and Computation conference work. Insert the exact
+paper title, author list, year, and method reference after verification.
+Describe the intended division of work:
+\begin{enumerate}
+\item PARTISN supplies the required leakage response information from the
+FNS at a defined interface.
+\item MCNP transports from that interface through the external geometry
+to the detector and supplies the required detector-response information.
+\item The established coupling combines these quantities to predict
+time-gated detector count moments and a Feynman-$Y$ profile.
+\end{enumerate}
+Explain the interface information required by the actual derivation,
+including any spatial, energy, direction, time, and correlation dependence.
+Document the assumptions governing particles that return across the
+interface. Transferring a mean leakage distribution alone should not be
+presented as preserving higher-order count correlations without evidence.
+
+\deliverable{A three-way comparison of measurement, full-fidelity MCNP,
+and the hybrid calculation for the same detector observable, with consistent
+uncertainty estimates and runtime accounting. Runtime reduction is a
+hypothesis to test, not a claimed outcome.}
+
+\subsection{Path to a Journal Article}
+Organize the extension around four milestones: (1) resolve the common-
+geometry leakage comparison and complete the gate-time study; (2) establish
+the physical measurement and full-system Monte Carlo reference; (3) verify
+the hybrid coupling against that reference; and (4) quantify accuracy,
+uncertainty, and computational cost across relevant configurations.
+Distinguish one-time preparation costs from costs that recur for each new
+source, detector placement, or gate set. Use those results to establish
+where the hybrid method provides a useful computational advantage.
+
+\section{Conclusions}
+\draftnote{Write this section after inserting the results. Use only
+findings demonstrated in the final tables and figures.}
+\begin{itemize}
+\item State what deterministic FNS representation was produced and which
+geometry changes were assessed.
+\item Quantify the observed \keff\ shifts, numerical convergence, and
+eigenvalue cost comparison; state the limits of the agreement.
+\item State the verified leakage-moment comparison at the selected gate,
+its uncertainty or convergence limitations, and its computational cost.
+If agreement was not achieved, describe the unresolved discrepancy.
+\item Identify the next decisive step toward detector-response validation
+and the proposed hybrid calculation.
+\end{itemize}
+
+\section{Acknowledgments}
+\draftnote{Insert applicable funding, computational-resource, and
+institutional acknowledgments using confirmed wording. Record Austin
+Williams's contribution of the original FNS MCNP model in the contribution
+statement. No funding source or release identifier is presumed here.}
+\nobalance
+\clearpage
+\appendix
+\setcounter{table}{0}
+\renewcommand{\thetable}{A.\Roman{table}}
+\renewcommand{\theHtable}{A.\arabic{table}}
+\section{Appendix A: Material Compositions}
+Tables A.I and A.II give the isotope mass fractions used for the
+homogenized fuel and the other model materials. The fractions are normalized
+within each material. Values are rounded for presentation; the calculations
+use the unrounded compositions and geometric parameters.
+
+The material densities, in $\mathrm{g\,cm^{-3}}$, are 16.22 for homogeneous
+U--Al, 0.93 for polyethylene, 2.699 for aluminum, 0.001205 for air,
+7.82 for carbon steel, and 2.3 for concrete. The separate uranium in the
+reference model has density $18.95\,\mathrm{g\,cm^{-3}}$ and the isotope
+fractions given in Model Preparation.
+
+For isotope mass fraction $w_i$, material density $\rho$, and isotope
+molar mass $A_i$, the number density is
+\begin{equation}
+n_i=\frac{\rho w_iN_A}{A_i},
+\end{equation}
+where $N_A$ is Avogadro's constant. With $A_i$ in
+$\mathrm{g\,mol^{-1}}$, this expression gives atoms per cubic centimeter.
+
+\begin{table}[htbp]
+\caption{Fuel and Structural Materials (Normalized Mass Fractions)}
+\centering\small
+\begin{tabular}{llr}
+\toprule Material & Nuclide & Mass fraction\\\midrule
+Homogeneous U-Al & $^{234}\mathrm{U}$ & $5.541\times10^{-5}$\\
+ & $^{235}\mathrm{U}$ & 0.007003\\
+ & $^{238}\mathrm{U}$ & 0.965\\
+ & $^{27}\mathrm{Al}$ & 0.02795\\
+\addlinespace
+Polyethylene & $^{1}\mathrm{H}$ & 0.1437\\
+ & $^{2}\mathrm{H}$ & $3.3\times10^{-5}$\\
+ & $^{12}\mathrm{C}$ & 0.8563\\
+\addlinespace
+Aluminum & $^{27}\mathrm{Al}$ & 1\\
+\addlinespace
+Air & $^{12}\mathrm{C}$ & 0.000124\\
+ & $^{14}\mathrm{N}$ & 0.7523\\
+ & $^{15}\mathrm{N}$ & 0.002944\\
+ & $^{16}\mathrm{O}$ & 0.2312\\
+ & $^{17}\mathrm{O}$ & $9.4\times10^{-5}$\\
+ & $^{18}\mathrm{O}$ & 0.000535\\
+ & $^{40}\mathrm{Ar}$ & 0.01283\\
+\addlinespace
+Carbon steel & $^{12}\mathrm{C}$ & 0.0103\\
+ & $^{55}\mathrm{Mn}$ & 0.005\\
+ & $^{31}\mathrm{P}$ & 0.0004\\
+ & $^{32}\mathrm{S}$ & 0.000477\\
+ & $^{34}\mathrm{S}$ & $2.3\times10^{-5}$\\
+ & $^{54}\mathrm{Fe}$ & 0.05566\\
+ & $^{56}\mathrm{Fe}$ & 0.9068\\
+ & $^{57}\mathrm{Fe}$ & 0.02133\\
+\bottomrule\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\caption{Concrete Composition (Normalized Mass Fractions)}
+\centering\small
+\begin{tabular}{llr}
+\toprule Material & Nuclide & Mass fraction\\\midrule
+ORNL concrete & $^{1}\mathrm{H}$ & 0.006185\\
+ & $^{2}\mathrm{H}$ & $1\times10^{-6}$\\
+ & $^{12}\mathrm{C}$ & 0.1752\\
+ & $^{16}\mathrm{O}$ & 0.4091\\
+ & $^{17}\mathrm{O}$ & 0.000166\\
+ & $^{18}\mathrm{O}$ & 0.000946\\
+ & $^{23}\mathrm{Na}$ & 0.000271\\
+ & $^{24}\mathrm{Mg}$ & 0.02544\\
+ & $^{25}\mathrm{Mg}$ & 0.003359\\
+ & $^{26}\mathrm{Mg}$ & 0.003849\\
+ & $^{27}\mathrm{Al}$ & 0.01083\\
+ & $^{28}\mathrm{Si}$ & 0.03169\\
+ & $^{29}\mathrm{Si}$ & 0.001661\\
+ & $^{30}\mathrm{Si}$ & 0.00113\\
+ & $^{39}\mathrm{K}$ & 0.001058\\
+ & $^{41}\mathrm{K}$ & $8\times10^{-5}$\\
+ & $^{40}\mathrm{Ca}$ & 0.3138\\
+ & $^{44}\mathrm{Ca}$ & 0.007442\\
+ & $^{54}\mathrm{Fe}$ & 0.00044\\
+ & $^{56}\mathrm{Fe}$ & 0.007175\\
+ & $^{57}\mathrm{Fe}$ & 0.000169\\
+\bottomrule\end{tabular}
+\end{table}
+
+\clearpage
+\setcounter{secnumdepth}{-2}
+\balance
+\bibliographystyle{ans}
+\bibliography{references}
+\end{document}

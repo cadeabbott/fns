@@ -1,37 +1,39 @@
 # Flexible Neutron Source study
 
-The conference paper is in `paper/`. Calculation inputs and the cluster workflow are in `fns_cluster/`. No transport results are included.
+- `paper/main.tex`: the complete paper for internal Overleaf, with tables inline. Figures and references are separate.
+- `fns_cluster/templates/`: the three MCNP reference inputs and prepared PARTISN template.
+- `fns_cluster/keff/parameter_study/`: 18 inputs, mesh previews, and the three workflow files below.
+- `fns_cluster/leakage/`: saved controls for the later leakage study.
 
-The k-effective workflow has three files in `fns_cluster/keff/parameter_study/`:
+## Run the k-effective study
 
-- `generate.py`: creates the 18 inputs from the prepared PARTISN template.
-- `run.sbatch`: runs one case per Slurm array task, with 112 ranks on one node, 64 GB and 8 hours.
-- `postprocess.py`: collects integral k-effective and solver iteration time, then saves CSV tables, figures and a short report.
-
-## Run
-
-Place your executable at `fns_cluster/partisn_ln`. Add required module loads to `run.sbatch`, and pass your account/partition to `sbatch` if needed.
+Place `partisn_ln` in `fns_cluster/`. Add required module loads to `run.sbatch` and supply an account/partition to `sbatch` if your cluster requires them.
 
 ```bash
 cd fns_cluster/keff/parameter_study
 python3 generate.py
 sbatch run.sbatch run_001
-# Once the array has finished:
+
+# After all cases finish:
 python3 postprocess.py --attempt run_001
 ```
 
-The array runs all 18 cases, one at a time by default. Each case receives its own full-node allocation. Post-processing is a manual command after completion. Use a new run label for a repeat study.
+Each array task gets **112 ranks, one node, 64 GB and 8 hours**. The default runs one case at a time. Use a new run label for a repeat study.
 
-[Study details and migration instructions](fns_cluster/keff/parameter_study/README.md) · [Mesh comparison](fns_cluster/keff/parameter_study/mesh_previews/mesh_comparison.png)
+The output is `results/run_001/summary.csv`, with exactly:
 
-The four reference inputs are in `fns_cluster/templates/`: original MCNP, homogenized MCNP, reduced/homogenized MCNP, and matching PARTISN. The 18 generated inputs and mesh previews are also included. Leakage controls are saved in `fns_cluster/leakage/`; that study waits for selection of the k-effective discretization.
+```text
+case,keff,runtime_seconds
+```
 
-Python 3.6.15 is supported. Generation and CSV/report collection use the standard library; figures additionally need Matplotlib (3.3.4 on Python 3.6). `fns_cluster/requirements.txt` supplies compatible plotting dependencies. Use `--no-plots` to collect without them.
+Runtime is the **PARTISN solver iteration time**. The collector also creates two basic plots, `keff` and `runtime_seconds`, in PNG/PDF format. It does not generate a report or LaTeX tables. Write the discussion and tables directly in `paper/main.tex` internally.
 
-Raw outputs, collected results and Slurm logs are ignored by Git. Keep internal results and manuscript edits in the approved LANL environment. To keep pulling code while disabling ordinary pushes from the cluster clone:
+The scripts support Python 3.6.15. Generation and CSV collection need only the standard library. Plots require Matplotlib; compatible versions are in `fns_cluster/requirements.txt`. Use `--no-plots` for CSV only.
+
+[Study instructions](fns_cluster/keff/parameter_study/README.md) · [Overleaf instructions](paper/README.md) · [Mesh comparison](fns_cluster/keff/parameter_study/mesh_previews/mesh_comparison.png)
+
+No transport results are included. Raw results, CSVs, result figures and Slurm logs are Git-ignored. Development tests and audits are kept outside this repository locally. Keep internal results and manuscript edits in the approved environment. Ordinary pushes from the cluster clone can be disabled while keeping pulls available:
 
 ```bash
 git remote set-url --push origin DISABLED
 ```
-
-Development tools, tests, geometry audits and provenance records are maintained separately in the local development workspace.
