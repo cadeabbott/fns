@@ -1,1 +1,0 @@
-case_id,status,keff_selection_id,input_sha256,gate_shakes,efact,maximum_time_step_shakes,inner_cap,outer_cap,tolerance,steps_taken,min_step_shakes,max_step_shakes,cap_hits,forced_step_advances,residual,raw_m1,raw_m2,F1,F2,variance,Y,reference_case_id,F1_difference,F2_difference,Y_difference,setup_s,transport_s,wall_s,core_hours

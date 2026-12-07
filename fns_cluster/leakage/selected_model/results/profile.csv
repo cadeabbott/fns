@@ -1,1 +1,0 @@
-gate_shakes,mcnp_run_id,partisn_case_id,status,MCNP_F1,MCNP_F2,MCNP_Y,MCNP_se_F1,MCNP_se_F2,MCNP_cov_F1_F2,MCNP_se_Y,PARTISN_F1,PARTISN_F2,PARTISN_Y,delta_F1,delta_F2,delta_Y,PARTISN_wall_s,PARTISN_core_hours,MCNP_postprocess_s

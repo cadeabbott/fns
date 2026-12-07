@@ -1,22 +1,29 @@
-# Local repository hygiene; results remain in the approved environment.
+# Keep all solver outputs and collected results local to the cluster.
 __pycache__/
 *.py[cod]
 .venv/
-**/raw/**
-**/scratch/**
-**/restart/**
+/partisn_ln
+**/raw/
+**/results/
+**/plots/
+**/scratch/
+**/restart/
+**/logs/
 **/outp
+**/output
 **/runtpe
 **/mctal
 **/meshtal
 **/ptrac*
-**/*.h5
-**/*.hdf5
-**/*.bin
-**/*.npy
-**/*.npz
-**/slurm-*.out
-# Keep case metadata, selected inputs, small CSV summaries and publication plots.
-
-/partisn_ln
-/keff/parameter_study/slurm/logs/
+*.out
+*.log
+*.lst
+*.h5
+*.hdf5
+*.bin
+*.npy
+*.npz
+*.inp.tmp
+# Generated cases contain only their prepared input in the public repository.
+/keff/parameter_study/cases/*/*
+!/keff/parameter_study/cases/*/input.inp

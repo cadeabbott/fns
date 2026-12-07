@@ -1,38 +1,37 @@
 # Flexible Neutron Source study
 
-Conference-paper draft and MCNP/PARTISN calculation workspace.
+The conference paper is in `paper/`. Calculation inputs and the cluster workflow are in `fns_cluster/`. No transport results are included.
 
-- [`paper/`](paper/): LaTeX source, bibliography, geometry figures and current PDF.
-- [`fns_cluster/`](fns_cluster/): inputs, study scripts, Slurm workflow and handoff instructions.
-- [Mesh previews](fns_cluster/keff/parameter_study/mesh_previews/mesh_comparison.png): coarse **168,981**, medium **308,385**, fine **849,873** cells.
+The k-effective workflow has three files in `fns_cluster/keff/parameter_study/`:
 
-The k-effective study contains **18 generated inputs**: three spatial meshes × 30/70/250 groups × S8/S16. Material interfaces and geometry stay fixed. No transport runs or results are included. Leakage settings are saved; that study waits for the selected k-effective discretization.
+- `generate.py`: creates the 18 inputs from the prepared PARTISN template.
+- `run.sbatch`: runs one case per Slurm array task, with 112 ranks on one node, 64 GB and 8 hours.
+- `postprocess.py`: collects integral k-effective and solver iteration time, then saves CSV tables, figures and a short report.
 
-## Run on the cluster
+## Run
 
-Clone the repository, place your installed `partisn_ln` executable in `fns_cluster/`, and configure any required account, partition and module loads as described in the [study instructions](fns_cluster/keff/parameter_study/README.txt). The solver request is **112 ranks, one node, 8 hours, 64 GB**. The supplied `endf8_ss` library must be available locally.
+Place your executable at `fns_cluster/partisn_ln`. Add required module loads to `run.sbatch`, and pass your account/partition to `sbatch` if needed.
 
-```sh
-cd fns_cluster
-python3 keff/parameter_study/scripts/submit.py --pilot --submit
-# After checking the pilot output:
-python3 keff/parameter_study/scripts/submit.py --remaining --collect-after --submit
+```bash
+cd fns_cluster/keff/parameter_study
+python3 generate.py
+sbatch run.sbatch run_001
+# Once the array has finished:
+python3 postprocess.py --attempt run_001
 ```
 
-The second command queues the remaining cases and automatic collection. To collect manually:
+The array runs all 18 cases, one at a time by default. Each case receives its own full-node allocation. Post-processing is a manual command after completion. Use a new run label for a repeat study.
 
-```sh
-python3 keff/parameter_study/scripts/collect.py
+[Study details and migration instructions](fns_cluster/keff/parameter_study/README.md) · [Mesh comparison](fns_cluster/keff/parameter_study/mesh_previews/mesh_comparison.png)
+
+The four reference inputs are in `fns_cluster/templates/`: original MCNP, homogenized MCNP, reduced/homogenized MCNP, and matching PARTISN. The 18 generated inputs and mesh previews are also included. Leakage controls are saved in `fns_cluster/leakage/`; that study waits for selection of the k-effective discretization.
+
+Python 3.6.15 is supported. Generation and CSV/report collection use the standard library; figures additionally need Matplotlib (3.3.4 on Python 3.6). `fns_cluster/requirements.txt` supplies compatible plotting dependencies. Use `--no-plots` to collect without them.
+
+Raw outputs, collected results and Slurm logs are ignored by Git. Keep internal results and manuscript edits in the approved LANL environment. To keep pulling code while disabling ordinary pushes from the cluster clone:
+
+```bash
+git remote set-url --push origin DISABLED
 ```
 
-The collector writes CSV tables, parsing evidence, figures and a report in `results/run_001/` under the study directory. Check provisional convergence flags before using results. NumPy and Matplotlib are needed for generation, rendering and plotting. See `fns_cluster/HANDOFF.txt` and `paper/HANDOFF.txt` for the internal manuscript workflow.
-
-For source regeneration and offline tests:
-
-```sh
-python3 keff/parameter_study/scripts/generate.py
-python3 keff/parameter_study/scripts/render_meshes.py
-python3 -m unittest discover -s tests -v
-```
-
-Keep subsequent internal results and manuscript revisions in the approved LANL environment. Remove the external remote from the internal working clone before adding that work (`git remote remove origin`); configure an internal repository separately. Ignore rules are not access controls.
+Development tools, tests, geometry audits and provenance records are maintained separately in the local development workspace.

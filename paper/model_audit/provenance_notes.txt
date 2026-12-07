@@ -1,9 +1,0 @@
-MODEL PROVENANCE (AUTHOR WORKING NOTES)
-
-The cylindrical reference uses a 9.96 cm uranium length; Williams Sec. 5.2.1 gives 9.86 cm. The original lower floor is 60.63 cm thick in the input, versus 61.63 cm in the dissertation. The input loading is 2360 slugs, versus 2332 in the dissertation measurement configuration. The paper describes the input configuration, not a reproduction of that measured configuration. Reconcile these differences before any experimental comparison.
-
-Inventory and geometry audit details are in inventory_audit.json. Source inputs are unchanged. Geometric volumes, rather than inherited VOL overrides, are used for the audit.
-
-Nuclear-data family ENDF/B-VIII and self-shielding are supplied project information. The .00c suffix alone does not verify the actual installed library. Exact evaluation revision, temperature, thermal scattering and processing settings remain author follow-up items.
-
-Background references were checked during the December 2 revision; see background_sources.txt. The earlier conference work is PHYSOR 2026 and the author name is Jawad Moussa. Remaining bibliography work concerns the actual run-specific nuclear-data processing, source data, and future hybrid method.

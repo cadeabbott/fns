@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
-"""Collect one attempt per case; preserve missing/failed cases and parsing evidence."""
+"""Collect one run label across the 18 cases into CSV tables, figures and a report."""
 import argparse
 import csv
-import hashlib
 import json
 import math
 from pathlib import Path
 import re
 
-STUDY=Path(__file__).resolve().parents[1]
-SOLVER_TIME_REGEX=r'^\s*PARTISN\s+solver\s+iteration\s+time\s*=\s*(?P<seconds>\d+\.\d+)\s+seconds\s*$'
-FIELDS=['case_id','mesh','energy_groups','quadrature_order','fine_cells','nx','ny','nz',
-        'attempt','status','keff','delta_k_pcm','wall_seconds','solver_iteration_seconds','solver_iteration_time_status','allocated_core_hours',
-        'returncode','convergence','input_sha256','evidence','solver_iteration_evidence','warnings']
-
+STUDY = Path(__file__).resolve().parent
+SOLVER_TIME_REGEX = r'^\s*PARTISN\s+solver\s+iteration\s+time\s*=\s*(?P<seconds>\d+\.\d+)\s+seconds\s*$'
+PARSER = {'keff_regex': '^\\s*summary\\s+integral-k-eff\\s*(?:=|:)?\\s*(?P<keff>[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[EeDd][+-]?\\d+)?)', 'convergence_regex': None, 'failure_regex': 'not\\s+converged|failed\\s+to\\s+converge|fatal\\s+(?:input\\s+)?error|segmentation\\s+fault|MPI_ABORT|out[ -]of[ -]memory|oom-kill|time limit|processor mesh \\.gt\\. problem mesh', 'output_globs': ['stdout.txt', 'stderr.txt', 'outp', 'output', 'input.out', 'input.inp.out', '*.out', '*.log', '*.lst'], 'max_text_file_bytes': 536870912, 'solver_iteration_time_regex': '^\\s*PARTISN\\s+solver\\s+iteration\\s+time\\s*=\\s*(?P<seconds>\\d+\\.\\d+)\\s+seconds\\s*$'}
+FIELDS = ['case_id','mesh','energy_groups','quadrature_order','fine_cells','nx','ny','nz','attempt','status','keff','delta_k_pcm','wall_seconds','solver_iteration_seconds','solver_iteration_time_status','returncode','convergence','evidence','warnings']
 
 def parse_outputs(run_dir,config):
     pattern=re.compile(config['keff_regex'],re.I)
@@ -55,51 +52,60 @@ def parse_outputs(run_dir,config):
             'ambiguous':ambiguous,'convergence':'failure_detected' if failures else ('confirmed_by_pattern' if converged else 'unverified')}
 
 
-def collect(study,attempt,config,reference):
-    manifest=json.loads((study/'manifest.json').read_text())
-    rows=[]; audits={}
-    for case in manifest['cases']:
-        row={k:'' for k in FIELDS}
-        row.update({k:case[k] for k in ['case_id','mesh','energy_groups','quadrature_order','fine_cells','input_sha256']})
-        row.update(zip(['nx','ny','nz'],case['fine_dimensions']))
-        row.update(attempt=attempt,status='not_run',convergence='unverified',solver_iteration_time_status='not_scanned')
-        run_dir=study/case['path']/'raw'/attempt
-        meta_path=run_dir/'run.json'
-        if meta_path.exists():
-            meta=json.loads(meta_path.read_text())
-            row['returncode']=meta.get('returncode')
-            wall=meta.get('wall_seconds')
-            if wall is not None:
-                row['wall_seconds']=wall
-                resource=meta['resources']
-                row['allocated_core_hours']=wall*resource['ntasks']*resource['cpus_per_task']/3600
-            audit=parse_outputs(run_dir,config); audits[case['case_id']]=audit
-            row['convergence']=audit['convergence']
-            row['solver_iteration_seconds']=audit['solver_iteration_seconds'] if audit['solver_iteration_seconds'] is not None else ''
-            row['solver_iteration_time_status']=audit['solver_iteration_time_status']
-            row['solver_iteration_evidence']='; '.join(f'{m["file"]}:{m["line"]}' for m in audit['solver_iteration_matches'])
-            row['evidence']='; '.join(f'{m["file"]}:{m["line"]}' for m in audit['matches'])
-            row['warnings']='; '.join(audit['warnings'])
-            snapshot=run_dir/'input.inp'
-            valid_hash=snapshot.is_file() and hashlib.sha256(snapshot.read_bytes()).hexdigest()==case['input_sha256']==meta.get('input_sha256')
-            if not valid_hash: row['status']='input_hash_mismatch'
-            elif meta.get('status')=='running': row['status']='incomplete_or_interrupted'
-            elif meta.get('returncode')!=0: row['status']='failed_exit'
-            elif audit['failures']: row['status']='failure_or_nonconvergence_detected'
-            elif audit['ambiguous']: row['status']='ambiguous_keff'
-            elif audit['warnings']: row['status']='output_scan_incomplete'
-            elif audit['keff'] is None: row['status']='keff_not_found'
-            else:
-                row['keff']=audit['keff']
-                row['status']='parsed' if row['convergence']=='confirmed_by_pattern' else 'parsed_review_convergence'
-        elif run_dir.exists(): row['status']='missing_run_metadata'
-        rows.append(row)
-    anchor=next((r for r in rows if r['case_id']==reference and r['keff']!=''),None)
+def collect(study, attempt, reference):
+    rows = []
+    for mesh in ('coarse', 'medium', 'fine'):
+        for groups in (30, 70, 250):
+            for sn in (8, 16):
+                case_id = '{}_g{:03d}_s{:02d}'.format(mesh, groups, sn)
+                folder = study/'cases'/case_id
+                run = folder/'raw'/attempt
+                row = dict.fromkeys(FIELDS, '')
+                row.update(case_id=case_id, mesh=mesh, energy_groups=groups,
+                           quadrature_order=sn, attempt=attempt, status='not_run',
+                           convergence='unverified', solver_iteration_time_status='not_scanned')
+                source = run/'input.inp' if (run/'input.inp').exists() else folder/'input.inp'
+                if source.exists():
+                    text = source.read_text()
+                    dims = [int(re.search(r'\b'+key+r'=(\d+)', text).group(1)) for key in ('it','jt','kt')]
+                    row.update(zip(('nx','ny','nz'), dims))
+                    row['fine_cells'] = dims[0]*dims[1]*dims[2]
+                if run.exists():
+                    code = None
+                    # Also read runs submitted by the previous version of this repository.
+                    if (run/'exit_code.txt').exists():
+                        code = int((run/'exit_code.txt').read_text().strip())
+                        if (run/'wall_seconds.txt').exists():
+                            row['wall_seconds'] = float((run/'wall_seconds.txt').read_text().strip())
+                    elif (run/'run.json').exists():
+                        meta = json.loads((run/'run.json').read_text())
+                        code = meta.get('returncode') if meta.get('status') != 'running' else None
+                        row['wall_seconds'] = meta.get('wall_seconds') or ''
+                    row['returncode'] = code if code is not None else ''
+                    parsed = parse_outputs(run, PARSER)
+                    row['convergence'] = parsed['convergence']
+                    row['solver_iteration_seconds'] = parsed['solver_iteration_seconds'] if parsed['solver_iteration_seconds'] is not None else ''
+                    row['solver_iteration_time_status'] = parsed['solver_iteration_time_status']
+                    row['evidence'] = '; '.join('{}:{}'.format(m['file'],m['line']) for m in parsed['matches'])
+                    row['warnings'] = '; '.join(parsed['warnings'])
+                    if code is None: row['status'] = 'incomplete_or_missing_exit_status'
+                    elif code != 0: row['status'] = 'failed_exit'
+                    elif parsed['failures']: row['status'] = 'failure_or_nonconvergence_detected'
+                    elif parsed['ambiguous']: row['status'] = 'ambiguous_keff'
+                    elif parsed['warnings']: row['status'] = 'output_scan_incomplete'
+                    elif parsed['keff'] is None: row['status'] = 'keff_not_found'
+                    elif not (run/'input.inp').exists(): row['status'] = 'missing_run_input'
+                    elif not (folder/'input.inp').exists() or (run/'input.inp').read_bytes() != (folder/'input.inp').read_bytes():
+                        row['status'] = 'input_changed_since_run'
+                    else:
+                        row['keff'] = parsed['keff']
+                        row['status'] = 'parsed_review_convergence'
+                rows.append(row)
+    anchor = next((r for r in rows if r['case_id'] == reference and r['keff'] != ''), None)
     if anchor:
         for row in rows:
-            if row['keff']!='': row['delta_k_pcm']=1e5*(row['keff']-anchor['keff'])
-    return rows,audits
-
+            if row['keff'] != '': row['delta_k_pcm'] = 1e5*(row['keff']-anchor['keff'])
+    return rows
 
 def write_csv(path,rows,fields):
     with path.open('w',newline='') as f:
@@ -207,51 +213,41 @@ def plot(rows,out,reference):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--study',type=Path,default=STUDY)
-    p.add_argument('--attempt',default='run_001')
-    p.add_argument('--config',type=Path,default=Path(__file__).with_name('parser_config.json'))
-    p.add_argument('--output',type=Path,help='Default results/<attempt>; existing report is replaced')
-    p.add_argument('--reference',default='fine_g250_s16')
-    p.add_argument('--no-plots',action='store_true')
-    a=p.parse_args()
-    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*',a.attempt): p.error('Invalid attempt label')
-    config=json.loads(a.config.read_text()); out=a.output or a.study/'results'/a.attempt
-    out.mkdir(parents=True,exist_ok=True)
-    rows,audits=collect(a.study,a.attempt,config,a.reference)
-    write_csv(out/'summary.csv',rows,FIELDS)
-    pairs=pairwise(rows)
-    write_csv(out/'pairwise_differences.csv',pairs,['varied_parameter','from_case','to_case','delta_k_pcm','runtime_ratio','solver_iteration_time_ratio','convergence_review_needed'])
-    (out/'parsing_evidence.json').write_text(json.dumps(audits,indent=2)+'\n')
-    (out/'parser_config_used.json').write_text(json.dumps(config,indent=2)+'\n')
-    # Remove only this script's old plots before recreating them, avoiding stale
-    # success plots after a rerun becomes incomplete or a parser rejects results.
-    for name in ['mesh_convergence','energy_and_cost','solver_iteration_time']:
-        for ext in ['png','pdf']:
-            try:
-                (out/f'{name}.{ext}').unlink()
-            except FileNotFoundError:
-                pass
-    figures=[] if a.no_plots else plot(rows,out,a.reference)
-    good=[r for r in rows if r['keff']!='']
-    lines=['# K-effective study collection','',f'Attempt: `{a.attempt}`. Parsed {len(good)} of {len(rows)} cases.',
-           '',f'Comparison anchor: `{a.reference}`. Δk (pcm) = 100000 × (k − k_anchor). This is a k difference, not a reactivity difference.',
-           '', 'Wall time is measured around the launcher and solver, including startup and solver I/O, excluding queue time. Core-hours use allocated ranks × threads × wall time. Compare runs with the same hardware and resources.',
-           '', 'Solver iteration seconds are parsed separately from the PARTISN solver iteration time line. Missing or conflicting timings remain blank; they do not invalidate an otherwise parsed eigenvalue. Repeated identical timing lines count once. The solver timer is not substituted for total wall time. Pairwise runtime_ratio uses total wall time; solver_iteration_time_ratio uses the reported solver timer.',
-           '', 'The summary marker is recognized from public SENSMG. The installed PARTISN output format and final convergence must be checked on the pilot. `parsed_review_convergence` values are provisional, not validated transport results. Failed or ambiguous cases are excluded from comparisons.',
-           '', 'Pairwise differences hold two discretization controls fixed and vary the third. They describe numerical sensitivity; no Monte Carlo standard deviation, nuclear-data uncertainty, Richardson extrapolation, or rigorous discretization bound is inferred. The meshes are nonuniform and selectively refined. No optimal model is automatically selected.',
-           '', '| Case | Status | k-effective | Wall seconds | Solver iteration seconds | Timing status | Convergence |','|---|---|---:|---:|---:|---|---|']
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--study', type=Path, default=STUDY)
+    parser.add_argument('--attempt', default='run_001')
+    parser.add_argument('--reference', default='fine_g250_s16')
+    parser.add_argument('--no-plots', action='store_true', help='CSV/report only; no third-party Python packages required')
+    args = parser.parse_args()
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', args.attempt):
+        parser.error('Invalid run label')
+    out = args.study/'results'/args.attempt
+    out.mkdir(parents=True, exist_ok=True)
+    rows = collect(args.study, args.attempt, args.reference)
+    write_csv(out/'summary.csv', rows, FIELDS)
+    write_csv(out/'pairwise_differences.csv', pairwise(rows), ['varied_parameter','from_case','to_case','delta_k_pcm','runtime_ratio','solver_iteration_time_ratio','convergence_review_needed'])
+    for name in ('mesh_convergence','energy_and_cost','solver_iteration_time'):
+        for ext in ('png','pdf'):
+            try: (out/(name+'.'+ext)).unlink()
+            except FileNotFoundError: pass
+    figures = [] if args.no_plots else plot(rows, out, args.reference)
+    good = [r for r in rows if r['keff'] != '']
+    lines = ['# K-effective study', '', 'Run: `{}`. Parsed {}/18 cases.'.format(args.attempt, len(good)), '',
+             'Anchor: `{}`. Differences are 100000*(k-k_anchor), not uncertainty bounds.'.format(args.reference), '',
+             'Check final convergence in the solver output before using these values. Failed, incomplete, ambiguous, or changed-input cases are excluded.', '',
+             'Wall time includes launcher startup and solver I/O, excluding queue time. Solver iteration time comes only from the PARTISN timing line.', '',
+             '| Case | Status | k-effective | Wall seconds | Solver iteration seconds |',
+             '|---|---|---:|---:|---:|']
     for r in rows:
-        k=f'{r["keff"]:.9f}' if r['keff']!='' else '—'
-        t=f'{r["wall_seconds"]:.3f}' if r['wall_seconds']!='' else '—'
-        st=f'{r["solver_iteration_seconds"]:.3f}' if r['solver_iteration_seconds']!='' else '—'
-        lines.append(f'| {r["case_id"]} | {r["status"]} | {k} | {t} | {st} | {r["solver_iteration_time_status"]} | {r["convergence"]} |')
-    if good:
-        span=1e5*(max(r['keff'] for r in good)-min(r['keff'] for r in good))
-        lines += ['',f'Observed span over the {len(good)} parsed cases: {span:.3f} pcm. This range is descriptive, not an uncertainty estimate.']
+        k = '{:.9f}'.format(r['keff']) if r['keff'] != '' else '—'
+        wall = '{:.3f}'.format(r['wall_seconds']) if r['wall_seconds'] != '' else '—'
+        solver = '{:.3f}'.format(r['solver_iteration_seconds']) if r['solver_iteration_seconds'] != '' else '—'
+        lines.append('| {} | {} | {} | {} | {} |'.format(r['case_id'],r['status'],k,wall,solver))
     for path in figures:
-        if path.endswith('.png'): lines += ['',f'![Study comparison]({Path(path).name})']
+        if path.endswith('.png'): lines += ['', '![Study comparison]({})'.format(Path(path).name)]
     (out/'report.md').write_text('\n'.join(lines)+'\n')
-    print(f'Parsed {len(good)}/{len(rows)}; outputs: {out}')
+    print('Parsed {}/18 cases; saved {}'.format(len(good), out))
 
-if __name__=='__main__': main()
+
+if __name__ == '__main__':
+    main()
