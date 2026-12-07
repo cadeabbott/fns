@@ -15,8 +15,8 @@ The 10.16-cm axial fuel intervals receive 1, 2, and 4 cells respectively.
 All profiles share 69 x 79 x 31 COARSE intervals; XINTS/YINTS/ZINTS refine them.
 The fine-cell cap does not imply a 64-GB memory guarantee: groups, angles,
 flux moments, MPI decomposition and solver work arrays also consume memory.
-mesh_previews/ contains 600-dpi PNGs, PDFs and exact counts. Dark = coarse planes;
-blue = new fine planes. Every rendered section is checked independently against M2.
+mesh_previews/ contains 600-dpi PNGs, PDFs and exact counts. Solid dark lines = coarse planes;
+muted dashed lines at reduced opacity = new fine planes. Every rendered section is checked independently against M2.
 
 DATA AND SOLVER SETTINGS
   Block 1:

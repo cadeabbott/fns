@@ -21,6 +21,8 @@ from reference_geometry import read_deck, classify, box
 # Match paper/model_audit/prepare_geometry.py, in PARTISN zone order.
 COLORS=['#B95B20','#83B9AD','#B6C3D0','#F0F5F8','#566475','#CBB898']
 LEGEND_EDGE='#536070'
+COARSE_LINE=dict(color='#253342',linewidth=.35,linestyle='-',alpha=.75)
+FINE_LINE=dict(color='#536070',linewidth=.40,linestyle='--',alpha=.40)
 LABELS=['Homogenized U-Al','Polyethylene','Aluminum','Air','Steel','Concrete']
 CMAP=ListedColormap(COLORS)
 NORM=BoundaryNorm(np.arange(.5,7),6)
@@ -47,13 +49,13 @@ def draw(ax,mesh,counts,zones,view,deck,limits=None):
     h,v,n,pos=view
     hf,vf,data=section(mesh,counts,zones,view,deck)
     ax.pcolormesh(hf,vf,data,cmap=CMAP,norm=NORM,shading='flat',rasterized=True)
-    # Added fine planes blue; unchanged material-interface grid dark gray.
+    # Solid coarse planes; muted, translucent dashed fine subdivisions.
     fh=hf[~np.isclose(hf[:,None],mesh[h][None,:],rtol=0,atol=1e-9).any(axis=1)]
     fv=vf[~np.isclose(vf[:,None],mesh[v][None,:],rtol=0,atol=1e-9).any(axis=1)]
-    ax.vlines(mesh[h],vf[0],vf[-1],color='#253342',lw=.35,alpha=.75)
-    ax.hlines(mesh[v],hf[0],hf[-1],color='#253342',lw=.35,alpha=.75)
-    ax.vlines(fh,vf[0],vf[-1],color='#136DCE',lw=.65)
-    ax.hlines(fv,hf[0],hf[-1],color='#136DCE',lw=.65)
+    ax.vlines(mesh[h],vf[0],vf[-1],**COARSE_LINE)
+    ax.hlines(mesh[v],hf[0],hf[-1],**COARSE_LINE)
+    ax.vlines(fh,vf[0],vf[-1],**FINE_LINE)
+    ax.hlines(fv,hf[0],hf[-1],**FINE_LINE)
     ax.set(xlim=(hf[0],hf[-1]),ylim=(vf[0],vf[-1]),aspect='equal',
            xlabel='xyz'[h]+' (cm)',ylabel='xyz'[v]+' (cm)')
     if limits: ax.set(xlim=limits[0],ylim=limits[1])
@@ -62,7 +64,7 @@ def draw(ax,mesh,counts,zones,view,deck,limits=None):
 
 def legend(fig):
     handles=[Patch(facecolor=c,edgecolor=LEGEND_EDGE,label=l) for c,l in zip(COLORS,LABELS)]
-    handles += [Line2D([0],[0],color='#253342',lw=1,label='Coarse planes'),Line2D([0],[0],color='#136DCE',lw=1,label='Added fine planes')]
+    handles += [Line2D([0],[0],**COARSE_LINE,label='Coarse planes'),Line2D([0],[0],**FINE_LINE,label='Added fine planes')]
     fig.legend(handles=handles,loc='lower center',ncol=4,frameon=False,fontsize=9,bbox_to_anchor=(.5,.015))
 
 
