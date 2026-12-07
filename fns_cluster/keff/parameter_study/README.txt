@@ -79,7 +79,17 @@ must be checked before use in the paper or model selection. Set convergence_rege
 only to an observed final success marker, not an intermediate iteration message.
 Failure messages, incomplete runs, input hash mismatches and missing eigenvalues
 are recorded and excluded from comparisons. Missing results remain blank.
-Runtime is measured externally around srun + solver, excluding queue wait. It
+The collector also reads the user-confirmed line:
+  PARTISN solver iteration time    =    99.093 seconds
+into solver_iteration_seconds (three decimals in CSV/report), independently
+of wall_seconds. Flexible whitespace is accepted. Missing/conflicting timings
+remain blank with an explicit timing status; valid eigenvalues are preserved.
+Duplicate identical timing lines are accepted once, never summed. Evidence is
+recorded in parsing_evidence.json and solver_iteration_evidence. Separate solver
+iteration timing plots are generated when usable values exist. Pairwise
+solver_iteration_time_ratio complements runtime_ratio (total wall time).
+
+Total wall time is measured externally around srun + solver, excluding queue wait. It
 includes launch and solver I/O; it is not an extracted solver-only timer.
 Record the node/hardware and effective convergence tolerances before reporting.
 

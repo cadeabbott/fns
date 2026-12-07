@@ -9,17 +9,19 @@ from pathlib import Path
 import re
 
 STUDY=Path(__file__).resolve().parents[1]
+SOLVER_TIME_REGEX=r'^\s*PARTISN\s+solver\s+iteration\s+time\s*=\s*(?P<seconds>\d+\.\d+)\s+seconds\s*$'
 FIELDS=['case_id','mesh','energy_groups','quadrature_order','fine_cells','nx','ny','nz',
-        'attempt','status','keff','delta_k_pcm','wall_seconds','allocated_core_hours',
-        'returncode','convergence','input_sha256','evidence','warnings']
+        'attempt','status','keff','delta_k_pcm','wall_seconds','solver_iteration_seconds','solver_iteration_time_status','allocated_core_hours',
+        'returncode','convergence','input_sha256','evidence','solver_iteration_evidence','warnings']
 
 
 def parse_outputs(run_dir,config):
     pattern=re.compile(config['keff_regex'],re.I)
+    time_pattern=re.compile(config.get('solver_iteration_time_regex',SOLVER_TIME_REGEX),re.I)
     fail=re.compile(config['failure_regex'],re.I)
     conv=re.compile(config['convergence_regex'],re.I) if config['convergence_regex'] else None
     files=sorted({p for glob in config['output_globs'] for p in run_dir.glob(glob) if p.is_file()})
-    matches=[]; failures=[]; warnings=[]; converged=False
+    matches=[]; time_matches=[]; failures=[]; warnings=[]; converged=False
     for path in files:
         if path.stat().st_size > config['max_text_file_bytes']:
             warnings.append(f'Not scanned (size limit): {path.name}'); continue
@@ -31,6 +33,9 @@ def parse_outputs(run_dir,config):
                 if match:
                     value=float(match['keff'].replace('D','E').replace('d','e'))
                     matches.append({'value':value,'file':path.name,'line':line_no,'text':line.strip()[:400]})
+                timing=time_pattern.search(line)
+                if timing:
+                    time_matches.append({'value':float(timing['seconds']),'file':path.name,'line':line_no,'text':line.strip()[:400]})
                 if fail.search(line): failures.append({'file':path.name,'line':line_no,'text':line.strip()[:400]})
                 if conv and conv.search(line): converged=True
     values=[m['value'] for m in matches]
@@ -38,7 +43,15 @@ def parse_outputs(run_dir,config):
     value=values[-1] if values and not ambiguous else None
     if value is not None and (not math.isfinite(value) or value<=0):
         warnings.append('Nonpositive/nonfinite eigenvalue'); value=None
-    return {'keff':value,'matches':matches,'failures':failures,'warnings':warnings,
+    times=[m['value'] for m in time_matches]
+    time_status='not_found'
+    solver_time=None
+    if times:
+        if not all(math.isfinite(t) and t>=0 for t in times): time_status='invalid'
+        elif any(t!=times[0] for t in times): time_status='ambiguous'
+        else: time_status='parsed'; solver_time=times[0]
+    return {'solver_iteration_seconds':solver_time,'solver_iteration_time_status':time_status,
+            'solver_iteration_matches':time_matches,'keff':value,'matches':matches,'failures':failures,'warnings':warnings,
             'ambiguous':ambiguous,'convergence':'failure_detected' if failures else ('confirmed_by_pattern' if converged else 'unverified')}
 
 
@@ -49,7 +62,7 @@ def collect(study,attempt,config,reference):
         row={k:'' for k in FIELDS}
         row.update({k:case[k] for k in ['case_id','mesh','energy_groups','quadrature_order','fine_cells','input_sha256']})
         row.update(zip(['nx','ny','nz'],case['fine_dimensions']))
-        row.update(attempt=attempt,status='not_run',convergence='unverified')
+        row.update(attempt=attempt,status='not_run',convergence='unverified',solver_iteration_time_status='not_scanned')
         run_dir=study/case['path']/'raw'/attempt
         meta_path=run_dir/'run.json'
         if meta_path.exists():
@@ -62,6 +75,9 @@ def collect(study,attempt,config,reference):
                 row['allocated_core_hours']=wall*resource['ntasks']*resource['cpus_per_task']/3600
             audit=parse_outputs(run_dir,config); audits[case['case_id']]=audit
             row['convergence']=audit['convergence']
+            row['solver_iteration_seconds']=audit['solver_iteration_seconds'] if audit['solver_iteration_seconds'] is not None else ''
+            row['solver_iteration_time_status']=audit['solver_iteration_time_status']
+            row['solver_iteration_evidence']='; '.join(f'{m["file"]}:{m["line"]}' for m in audit['solver_iteration_matches'])
             row['evidence']='; '.join(f'{m["file"]}:{m["line"]}' for m in audit['matches'])
             row['warnings']='; '.join(audit['warnings'])
             snapshot=run_dir/'input.inp'
@@ -87,7 +103,12 @@ def collect(study,attempt,config,reference):
 
 def write_csv(path,rows,fields):
     with path.open('w',newline='') as f:
-        w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(rows)
+        w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
+        for row in rows:
+            formatted=dict(row)
+            if formatted.get('solver_iteration_seconds','')!='':
+                formatted['solver_iteration_seconds']=f'{formatted["solver_iteration_seconds"]:.3f}'
+            w.writerow(formatted)
 
 
 def pairwise(rows):
@@ -105,6 +126,7 @@ def pairwise(rows):
                     pairs.append({'varied_parameter':dim,'from_case':a['case_id'],'to_case':b['case_id'],
                                   'delta_k_pcm':1e5*(b['keff']-a['keff']),
                                   'runtime_ratio':b['wall_seconds']/a['wall_seconds'] if a['wall_seconds'] and b['wall_seconds'] else '',
+                                  'solver_iteration_time_ratio':b['solver_iteration_seconds']/a['solver_iteration_seconds'] if a['solver_iteration_seconds']!='' and a['solver_iteration_seconds']>0 and b['solver_iteration_seconds']!='' else '',
                                   'convergence_review_needed':a['convergence']!='confirmed_by_pattern' or b['convergence']!='confirmed_by_pattern'})
     return pairs
 
@@ -155,6 +177,32 @@ def plot(rows,out,reference):
     for ext in ('png','pdf'):
         path=out/f'energy_and_cost.{ext}'; fig.savefig(path,dpi=300); files.append(str(path))
     plt.close(fig)
+    solver_rows=[r for r in valid if r['solver_iteration_seconds']!='' and r['solver_iteration_seconds']>0]
+    if solver_rows:
+        fig,axes=plt.subplots(1,2,figsize=(12,4.7))
+        for groups in (30,70,250):
+            for sn,style in ((8,'o-'),(16,'s--')):
+                seq=sorted([r for r in solver_rows if r['energy_groups']==groups and r['quadrature_order']==sn],key=lambda r:mesh_names.index(r['mesh']))
+                if not seq: continue
+                axes[0].plot([mesh_names.index(r['mesh']) for r in seq],
+                             [r['solver_iteration_seconds']/60 for r in seq],style,
+                             color=colors[groups],label=f'{groups} groups, S{sn}')
+        axes[0].set(xticks=range(3),xticklabels=['Coarse','Medium','Fine'],
+                    ylabel='Reported solver iteration time (min)',yscale='log')
+        axes[0].legend(fontsize=8)
+        for r in solver_rows:
+            if r['delta_k_pcm']=='': continue
+            t=r['solver_iteration_seconds']/60
+            axes[1].scatter(t,abs(r['delta_k_pcm']),color=colors[r['energy_groups']],marker='o' if r['quadrature_order']==8 else 's')
+            axes[1].annotate(r['case_id'],(t,abs(r['delta_k_pcm'])),xytext=(3,3),textcoords='offset points',fontsize=6)
+        axes[1].set(xlabel='Reported solver iteration time (min)',xscale='log',ylabel='Absolute difference from anchor (pcm)')
+        for ax in axes: ax.grid(alpha=.2)
+        fig.suptitle('PARTISN solver iteration time')
+        fig.text(.5,.015,'Uses the solver-reported timing line only; missing/ambiguous times are omitted. Review convergence flags.',ha='center',fontsize=9)
+        fig.tight_layout(rect=(0,.05,1,1))
+        for ext in ('png','pdf'):
+            path=out/f'solver_iteration_time.{ext}'; fig.savefig(path,dpi=300); files.append(str(path))
+        plt.close(fig)
     return files
 
 
@@ -173,12 +221,12 @@ def main():
     rows,audits=collect(a.study,a.attempt,config,a.reference)
     write_csv(out/'summary.csv',rows,FIELDS)
     pairs=pairwise(rows)
-    write_csv(out/'pairwise_differences.csv',pairs,['varied_parameter','from_case','to_case','delta_k_pcm','runtime_ratio','convergence_review_needed'])
+    write_csv(out/'pairwise_differences.csv',pairs,['varied_parameter','from_case','to_case','delta_k_pcm','runtime_ratio','solver_iteration_time_ratio','convergence_review_needed'])
     (out/'parsing_evidence.json').write_text(json.dumps(audits,indent=2)+'\n')
     (out/'parser_config_used.json').write_text(json.dumps(config,indent=2)+'\n')
     # Remove only this script's old plots before recreating them, avoiding stale
     # success plots after a rerun becomes incomplete or a parser rejects results.
-    for name in ['mesh_convergence','energy_and_cost']:
+    for name in ['mesh_convergence','energy_and_cost','solver_iteration_time']:
         for ext in ['png','pdf']:
             (out/f'{name}.{ext}').unlink(missing_ok=True)
     figures=[] if a.no_plots else plot(rows,out,a.reference)
@@ -186,13 +234,15 @@ def main():
     lines=['# K-effective study collection','',f'Attempt: `{a.attempt}`. Parsed {len(good)} of {len(rows)} cases.',
            '',f'Comparison anchor: `{a.reference}`. Δk (pcm) = 100000 × (k − k_anchor). This is a k difference, not a reactivity difference.',
            '', 'Wall time is measured around the launcher and solver, including startup and solver I/O, excluding queue time. Core-hours use allocated ranks × threads × wall time. Compare runs with the same hardware and resources.',
+           '', 'Solver iteration seconds are parsed separately from the PARTISN solver iteration time line. Missing or conflicting timings remain blank; they do not invalidate an otherwise parsed eigenvalue. Repeated identical timing lines count once. The solver timer is not substituted for total wall time. Pairwise runtime_ratio uses total wall time; solver_iteration_time_ratio uses the reported solver timer.',
            '', 'The summary marker is recognized from public SENSMG. The installed PARTISN output format and final convergence must be checked on the pilot. `parsed_review_convergence` values are provisional, not validated transport results. Failed or ambiguous cases are excluded from comparisons.',
            '', 'Pairwise differences hold two discretization controls fixed and vary the third. They describe numerical sensitivity; no Monte Carlo standard deviation, nuclear-data uncertainty, Richardson extrapolation, or rigorous discretization bound is inferred. The meshes are nonuniform and selectively refined. No optimal model is automatically selected.',
-           '', '| Case | Status | k-effective | Wall seconds | Convergence |','|---|---|---:|---:|---|']
+           '', '| Case | Status | k-effective | Wall seconds | Solver iteration seconds | Timing status | Convergence |','|---|---|---:|---:|---:|---|---|']
     for r in rows:
         k=f'{r["keff"]:.9f}' if r['keff']!='' else '—'
         t=f'{r["wall_seconds"]:.3f}' if r['wall_seconds']!='' else '—'
-        lines.append(f'| {r["case_id"]} | {r["status"]} | {k} | {t} | {r["convergence"]} |')
+        st=f'{r["solver_iteration_seconds"]:.3f}' if r['solver_iteration_seconds']!='' else '—'
+        lines.append(f'| {r["case_id"]} | {r["status"]} | {k} | {t} | {st} | {r["solver_iteration_time_status"]} | {r["convergence"]} |')
     if good:
         span=1e5*(max(r['keff'] for r in good)-min(r['keff'] for r in good))
         lines += ['',f'Observed span over the {len(good)} parsed cases: {span:.3f} pcm. This range is descriptive, not an uncertainty estimate.']

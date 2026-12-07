@@ -1,5 +1,6 @@
 """Offline tests. All solver output fixtures are synthetic, not transport results."""
 import contextlib
+import csv
 import hashlib
 import io
 import json
@@ -104,6 +105,35 @@ class ParserTests(unittest.TestCase):
             self.assertTrue(collect.parse_outputs(d,self.config)['ambiguous'])
             self.assertIsNone(collect.parse_outputs(d,self.config)['keff'])
 
+    def test_solver_iteration_timing_spacing_duplicates_and_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d=Path(tmp); output=d/'outp'
+            for line,value in [(' PARTISN solver iteration time       =    99.093 seconds',99.093),
+                               ('\tPARTISN solver iteration time\t=\t1.200 seconds  ',1.2),
+                               (' PARTISN solver iteration time = 0.000 seconds',0.0)]:
+                output.write_text(line+'\n')
+                audit=collect.parse_outputs(d,self.config)
+                self.assertEqual(audit['solver_iteration_time_status'],'parsed')
+                self.assertEqual(audit['solver_iteration_seconds'],value)
+                self.assertEqual(audit['solver_iteration_matches'][0]['line'],1)
+            output.write_text(' PARTISN solver iteration time = 99.093 seconds\n')
+            (d/'stdout.txt').write_text(output.read_text())
+            audit=collect.parse_outputs(d,self.config)
+            self.assertEqual(audit['solver_iteration_seconds'],99.093)
+            self.assertEqual(len(audit['solver_iteration_matches']),2)
+            (d/'stdout.txt').write_text(' PARTISN solver iteration time = 100.000 seconds\n')
+            audit=collect.parse_outputs(d,self.config)
+            self.assertEqual(audit['solver_iteration_time_status'],'ambiguous')
+            self.assertIsNone(audit['solver_iteration_seconds'])
+            (d/'stdout.txt').unlink()
+            output.write_text('Total iteration time = 99.093 seconds\n PARTISN solver iteration time = 99.093 minutes\n')
+            audit=collect.parse_outputs(d,self.config)
+            self.assertEqual(audit['solver_iteration_time_status'],'not_found')
+            self.assertIsNone(audit['solver_iteration_seconds'])
+            output.write_text(' PARTISN solver iteration time = 99.093 seconds\n')
+            old_config=dict(self.config); old_config.pop('solver_iteration_time_regex')
+            self.assertEqual(collect.parse_outputs(d,old_config)['solver_iteration_seconds'],99.093)
+
     def test_failure_detection_and_no_iteration_fallback(self):
         with tempfile.TemporaryDirectory() as tmp:
             d=Path(tmp); (d/'stdout.txt').write_text('iteration 99 keff = 0.98\nnot converged\n')
@@ -154,6 +184,14 @@ class ExecutionTests(unittest.TestCase):
             self.assertAlmostEqual(rows[0]['keff'],.98765)
             self.assertEqual(rows[0]['status'],'parsed_review_convergence')
             self.assertEqual(rows[0]['delta_k_pcm'],0)
+            self.assertEqual(rows[0]['solver_iteration_seconds'],'')
+            self.assertEqual(rows[0]['solver_iteration_time_status'],'not_found')
+            with (run/'outp').open('a') as f:
+                f.write(' PARTISN solver iteration time = 99.093 seconds\n PARTISN solver iteration time = 100.000 seconds\n')
+            rows,_=collect.collect(d,'synthetic_001',cfg,case['case_id'])
+            self.assertEqual(rows[0]['solver_iteration_time_status'],'ambiguous')
+            self.assertEqual(rows[0]['solver_iteration_seconds'],'')
+            self.assertAlmostEqual(rows[0]['keff'],.98765)
             with self.assertRaises(FileExistsError): run_case.run(d,rp,0,'synthetic_001')
             rc=json.loads(rp.read_text()); rc['arguments'].append('--fail'); rp.write_text(json.dumps(rc))
             self.assertEqual(run_case.run(d,rp,0,'synthetic_002'),2)
@@ -182,7 +220,7 @@ class ExecutionTests(unittest.TestCase):
                 shutil.copy2(STUDY/case['path']/'input.inp',run/'input.inp')
                 # Deliberately synthetic values only, isolated in TemporaryDirectory.
                 value=.9+case['index']*.0001
-                (run/'outp').write_text(f'SYNTHETIC OUTPUT ONLY\n summary integral-k-eff {value:.8f}\nFIXTURE FINAL CONVERGENCE\n')
+                (run/'outp').write_text(f'SYNTHETIC OUTPUT ONLY\n summary integral-k-eff {value:.8f}\n PARTISN solver iteration time   =   {(case["index"]+1)*.125:.3f} seconds\nFIXTURE FINAL CONVERGENCE\n')
                 meta={'input_sha256':case['input_sha256'],'status':'finished','returncode':0,
                       'wall_seconds':case['index']+1,'resources':{'ntasks':112,'cpus_per_task':1}}
                 (run/'run.json').write_text(json.dumps(meta))
@@ -193,13 +231,22 @@ class ExecutionTests(unittest.TestCase):
             self.assertTrue(all(r['status']=='parsed' for r in rows))
             self.assertEqual(len(collect.pairwise(rows)),33)
             self.assertAlmostEqual(rows[0]['delta_k_pcm'],-170)
+            self.assertEqual(rows[0]['solver_iteration_seconds'],.125)
+            self.assertEqual(rows[0]['wall_seconds'],1)
+            self.assertTrue(all(r['solver_iteration_time_ratio']!='' for r in collect.pairwise(rows)))
             out=d/'results'
             result=subprocess.run([sys.executable,str(STUDY/'scripts/collect.py'),'--study',str(d),
                                    '--config',str(cp),'--attempt','synthetic','--output',str(out)],capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
             self.assertTrue((out/'report.md').is_file())
-            self.assertEqual(len(list(out.glob('*.png'))),2)
-            self.assertEqual(len(list(out.glob('*.pdf'))),2)
+            self.assertEqual(len(list(out.glob('*.png'))),3)
+            self.assertEqual(len(list(out.glob('*.pdf'))),3)
+            with (out/'summary.csv').open() as stream:
+                table=list(csv.DictReader(stream))
+            self.assertEqual(table[0]['solver_iteration_seconds'],'0.125')
+            self.assertEqual(table[0]['wall_seconds'],'1')
+            self.assertEqual(table[0]['solver_iteration_time_status'],'parsed')
+            self.assertIn('Solver iteration seconds',(out/'report.md').read_text())
 
     def test_submission_snapshot_and_collection_dependency(self):
         with tempfile.TemporaryDirectory(prefix='fns submission ') as tmp:
