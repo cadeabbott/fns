@@ -392,31 +392,101 @@ time. Define the timer used for MCNP so the scope of any runtime comparison
 is explicit.
 \end{itemize}
 
+\subsubsection{Eigenvalue Parameter Study}
+\label{sec:keff-study}
+The discretization study uses the reduced FNS geometry M2 and its
+Cartesian PARTISN representation D2. The spatial domain is
+\begin{align*}
+-29.67 &\leq x\leq116.03\ \mathrm{cm},\\
+-39.37 &\leq y\leq116.03\ \mathrm{cm},\\
+-29.67 &\leq z\leq110.95\ \mathrm{cm}.
+\end{align*}
+This $145.70\times155.40\times140.62$-cm box contains the homogenized
+fuel elements, cassette structures, reflector, steel base plate, and
+30.48-cm concrete pedestal. All six exterior faces have vacuum boundary
+conditions. Geometry, material compositions, densities, and cassette
+loading are fixed across the study.
+
+The parameter space is the full combination of three spatial meshes,
+30, 70, and 250 energy groups, and quadrature orders $S_8$ and $S_{16}$,
+for a total of $3\times3\times2=18$ eigenvalue calculations. The group
+count and quadrature order are specified by \texttt{NGROUP} and
+\texttt{ISN}, respectively. Each mesh is evaluated at every group-count
+and quadrature-order combination, allowing one discretization parameter
+to be compared while the other two are held fixed.
+
+The common coarse-mesh layout has $69\times79\times31$ intervals in
+$x$, $y$, and $z$, with planes at the distinct material interfaces.
+The coarse spatial case assigns one computational cell to each interval.
+The medium case subdivides each interval into equal cells no wider than
+5.08 cm. The fine case further subdivides the medium cells to widths no
+greater than 2.54 cm and bisects full transverse fuel-width intervals
+of approximately 2.251 cm in $x$ and $y$. These refinements are nested:
+existing mesh planes are preserved, and additional planes subdivide
+regions without changing their material assignments. The three meshes
+remain below one million computational cells; their dimensions are listed
+in Table~\ref{tab:study-meshes}.
+
+\begin{table}[htbp]
+\caption{Spatial Meshes in the Eigenvalue Study}
+\label{tab:study-meshes}
+\centering\small
+\begin{tabular}{lcr}
+\toprule
+Mesh & $N_x\times N_y\times N_z$ & Total cells\\
+\midrule
+Coarse & $69\times79\times31$ & 168,981\\
+Medium & $77\times89\times45$ & 308,385\\
+Fine & $109\times113\times69$ & 849,873\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:mesh-comparison} shows the domain and cassette-level
+refinement. The full-length 10.16-cm fuel intervals visible in the cassette
+side view are divided into one, two, and four cells in the coarse, medium,
+and fine cases, respectively. The front views show that the medium mesh
+leaves the already narrow transverse fuel intervals unchanged, whereas
+the fine mesh adds subdivisions within them.
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.84\textheight,keepaspectratio]{figures/mesh_comparison.pdf}
+\caption{Cartesian meshes for the reduced FNS domain. Columns correspond
+to the coarse, medium, and fine spatial cases. Panels (a)--(c) show the
+full $x$--$y$ domain at $z=5.08$ cm; panels (d)--(f) enlarge the cassette
+front at the same plane; panels (g)--(i) show the cassette side in the
+$z$--$y$ plane at $x=2.286$ cm. Solid dark lines mark the common coarse-mesh
+planes, and dashed red lines mark added subdivision planes. Material colors
+are consistent with the geometry figures. Cell totals refer to the full
+three-dimensional meshes.}
+\label{fig:mesh-comparison}
+\end{figure*}
+
+All cases use the \texttt{endf8\_ss} multigroup library through the NDI
+interface, with \texttt{SSHIELD=1} and \texttt{FISSNEUT=1}.
+The eigenvalue control is \texttt{IEVT=1}; the scattering-expansion
+order is fixed at four (\texttt{ISCT=4}). The iteration-control entries
+\texttt{IITL} and \texttt{OITM} are both 1000. The inputs omit
+\texttt{EPSI} and \texttt{EPSO}, so these tolerances use the defaults of
+the installed PARTISN executable. These controls are held fixed while
+mesh, energy-group count, and quadrature order vary.
+
+Each case is assigned 112 MPI ranks on one node, with one OpenMP thread
+per rank. The study records the integral \keff\ and the solver-reported
+\texttt{PARTISN solver iteration time} in seconds. These quantities
+provide the basis for comparing discretization sensitivity and computational
+cost and for selecting the deterministic configuration used in the
+subsequent leakage-moment study.
+
 \section{Eigenvalue Results and Runtime}
 \subsection{Discretization Study and Computational Cost}
-Assess spatial, angular, and energy resolution using the reduced geometry
-M2 and its deterministic representation D2. Present the parameter-study
-results before selecting the configuration used for subsequent calculations.
-\begin{itemize}
-\item \textbf{Coarse and fine spatial meshes:} vary the coarse-mesh layout
-and fine subdivisions, retaining every material interface for a pure
-resolution study. Report coarse intervals, fine cells, \keff, and runtime.
-If a coarser representation changes material boundaries, identify it as a
-separate geometry approximation.
-\item \textbf{Energy groups:} compare the available group structures with
-consistent data processing where possible. Record the library, shielding,
-thermal treatment, and group boundaries for each case. Separate processing
-changes from the effect of group count.
-\item \textbf{Angular quadrature:} vary the discrete-ordinates quadrature,
-reporting family, order, direction count, \keff, and runtime. Keep the
-scattering expansion fixed or identify its variation separately.
-\item Compare individual refinements and a combined refinement to identify
-compensating errors. Retain failed, unconverged, and cap-limited cases with
-explicit status in the study records.
-\end{itemize}
-\deliverable{Resolution curves and an accuracy-versus-runtime plot, with
-an associated settings table. Identify the reference used to define
-$\Delta k$ and the numerical evidence supporting each candidate's accuracy.}
+The 18-case study defined in the model-preparation section provides the
+basis for comparing changes in \keff\ and solver iteration time with
+spatial, energy, and angular resolution. Comparisons at fixed values of
+the other two parameters isolate each refinement, while the combined
+parameter space supports assessment of the accuracy/runtime tradeoff.
+% Insert the internally generated k-effective and runtime results here.
 
 \subsection{Selected Deterministic Configuration}
 State the selected energy-group structure, coarse mesh, fine subdivisions,
