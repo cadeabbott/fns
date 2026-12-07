@@ -13,9 +13,12 @@ The script loads `mcnp6` and uses `mcnp6.mpi`. From the repository root:
 ```bash
 cd fns_cluster/keff/selected_model
 sbatch run_mcnp.sbatch run_001
+
+# After the reference runs finish:
+python3 postprocess.py --attempt run_001
 ```
 
-This queues M0, M1 and M2 with **112 ranks per simulation**. See the [reference-run instructions](fns_cluster/keff/selected_model/README.md). D2 is reserved until its settings are selected.
+This queues M0, M1 and M2 with **112 ranks per simulation**. See the [reference-run instructions](fns_cluster/keff/selected_model/README.md). D2 is reserved until its settings are selected. The MCNP collector writes `results/run_001/summary.csv` with case, keff, standard deviation and MCNP computer time in seconds. Failed runs remain blank.
 
 ## Run the k-effective study
 

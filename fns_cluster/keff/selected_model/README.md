@@ -50,6 +50,30 @@ This changes the time request only, not the number of histories; a pilot stopped
 
 Outputs go under `M0/raw/run_001/`, `M1/raw/run_001/`, and `M2/raw/run_001/`. Each contains the input snapshot, `outp`, `runtpe`, console output and exit status. Existing run folders are never overwritten. Use a fresh label for a rerun. All raw outputs and Slurm logs remain Git-ignored.
 
-Retain MCNP's final k-effective estimate **and its standard deviation** from `outp`. Compare against D2 using compatible physics and record which solver-reported timing is used. The PARTISN post-processor does not parse these MCNP runs.
+## Collect the results
+
+After the jobs finish, run from this directory:
+
+```bash
+python3 postprocess.py --attempt run_001
+```
+
+This writes `results/run_001/summary.csv` with only:
+
+```text
+case,keff,standard_deviation,runtime_seconds
+```
+
+The script reads the final combined collision/absorption/track-length estimate and its one-standard-deviation uncertainty from each `outp`. Runtime is the last `computer time = ... minutes` entry, converted to seconds (an explicitly seconds-valued entry is also accepted). This MCNP computer-time measure is not automatically comparable to PARTISN's solver iteration time, especially for MPI runs; establish equivalent timing definitions before reporting speedup. It is not a Slurm elapsed-time measurement.
+
+Missing or failed runs have blank numeric fields and a terminal message. A zero exit code alone is insufficient: the script also checks for lost-particle/failure diagnostics and completion of the requested KCODE cycle count. A missing runtime leaves just that field blank. Review MCNP source-convergence and statistical checks separately. Python 3.6.15 is supported; no extra packages are needed. CSVs stay Git-ignored.
+
+## Geometry correction
+
+Cell 381 in the empty-cassette universe uses `(-21:-41) #380`. The parentheses apply the foil-placeholder exclusion to both air blocks. The previous `-21:-41 #380` overlapped cell 380 inside surface 21. This correction is applied to M0, M1, M2 and their templates; both overlapping cells already used the same air material and density, so it changes no intended material inventory or dimensions.
+
+Local Boolean-cell checks cover the surrounding geometry and each cassette universe, with near-surface probes and cylinder-side/end-cap probes. Exact decimal checks verify shared slab interfaces and the 5-by-5-by-3 lattice envelope. These checks do not replace MCNP particle tracking. If a corrected pilot still loses particles, inspect its first lost-particle message, surface, direction and lattice location rather than raising the lost-particle limit.
+
+To rerun after pulling the correction, use a new label, for example `sbatch run_mcnp.sbatch run_002`. Pulling does not modify input snapshots in existing raw run folders.
 
 The MPI count includes MCNP's manager rank, normally leaving 111 transport workers. `tasks 1` specifies one OpenMP thread per rank, not the MPI process count. See the [MCNP execution documentation](https://mcnp.lanl.gov/pdf_files/TechReport_2024_LANL_LA-UR-24-24602Rev.1_KuleszaAdamsEtAl.pdf#page=249) and [kinetics-option documentation](https://mcnp.lanl.gov/pdf_files/TechReport_2010_LANL_LA-UR-10-01700_Kiedrowski.pdf#page=4).
