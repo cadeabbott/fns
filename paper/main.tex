@@ -519,10 +519,11 @@ mesh, energy-group count, and quadrature order vary.
 \subsubsection{Computing Environment and Timing}
 The MCNP and PARTISN eigenvalue calculations were run on Rocinante at
 Los Alamos National Laboratory. Published MCNP performance studies
-describe Rocinante CPU nodes with Intel Xeon Platinum processors,
-112 CPU cores, and 256 GB of memory \cite{rising2025progress}.
+describe Rocinante CPU nodes with Intel Xeon Platinum processors and
+112 CPU cores \cite{rising2025progress}.
 Each input in this study used one node and 112 MPI ranks, with one
-OpenMP thread per rank. The same rank allocation was used for the three
+OpenMP thread per rank. Sufficient memory was allocated to each job.
+The same rank allocation was used for the three
 MCNP reference models and all 18 PARTISN discretizations. MCNP's rank
 count includes its manager process \cite{kulesza2022}.
 
