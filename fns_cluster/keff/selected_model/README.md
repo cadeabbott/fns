@@ -2,16 +2,16 @@
 
 | Folder | Model |
 |---|---|
-| `M0/` | Original MCNP geometry with cylindrical uranium and aluminum cladding |
-| `M1/` | Full MCNP geometry with homogenized square U–Al fuel elements |
+| `M0/` | Revised-loading MCNP reference with explicit cylindrical fuel/cladding and He-3 gas/cladding |
+| `M1/` | Full MCNP geometry with homogeneous U–Al and He3–Al prisms |
 | `M2/` | Reduced MCNP geometry with homogenized fuel, steel base and 30.48-cm concrete pedestal |
 | `D2/` | Reserved for the PARTISN case selected after the discretization study |
 
-M2 is the MCNP reference on the same physical domain as the PARTISN parameter study. M0–M1 measures the effect of fuel homogenization; M1–M2 measures domain reduction. Compare D2 with M2 when selecting deterministic settings.
+M2 is the MCNP reference on the same physical domain as the PARTISN parameter study. M0–M1 measures fuel/detector homogenization and the equal-volume air-slot conversion; M1–M2 measures domain reduction. Compare D2 with M2 when selecting deterministic settings.
 
 ## MCNP inputs
 
-The inputs are copied from the corresponding `../../templates/mcnp/` decks. Only the title and removal of `KOPTS KINETICS=YES PRECURSOR=YES` differ: these runs compute k-effective without the additional kinetics/precursor estimates. Geometry, material cards, `.00c` library identifiers and starting-source points are preserved.
+The inputs match the corresponding `../../templates/mcnp/` decks. M0 now denotes the cylindrical reference for the revised measurement loading, not an unchanged copy of Austin's original model. The R8 source slot is air, and only the black center column is flipped. See [model assumptions and homogenization](../../MODEL_NOTES.md).
 
 All three use:
 
@@ -68,12 +68,10 @@ The script reads the final combined collision/absorption/track-length estimate a
 
 Missing or failed runs have blank numeric fields and a terminal message. A zero exit code alone is insufficient: the script also checks for lost-particle/failure diagnostics and completion of the requested KCODE cycle count. A missing runtime leaves just that field blank. Review MCNP source-convergence and statistical checks separately. Python 3.6.15 is supported; no extra packages are needed. CSVs stay Git-ignored.
 
-## Geometry correction
+## Revised geometry
 
-Cell 381 in the empty-cassette universe uses `(-21:-41) #380`. The parentheses apply the foil-placeholder exclusion to both air blocks. The previous `-21:-41 #380` overlapped cell 380 inside surface 21. This correction is applied to M0, M1, M2 and their templates; both overlapping cells already used the same air material and density, so it changes no intended material inventory or dimensions.
+The revised cassette universes use explicit, disjoint material regions. Local surface, lattice, material-inventory and M2/D2 comparison checks passed; this does not replace MCNP particle tracking. Confirm He-3 data availability and inspect the first lost-particle diagnostic if a pilot fails.
 
-Local Boolean-cell checks cover the surrounding geometry and each cassette universe, with near-surface probes and cylinder-side/end-cap probes. Exact decimal checks verify shared slab interfaces and the 5-by-5-by-3 lattice envelope. These checks do not replace MCNP particle tracking. If a corrected pilot still loses particles, inspect its first lost-particle message, surface, direction and lattice location rather than raising the lost-particle limit.
-
-To rerun after pulling the correction, use a new label, for example `sbatch run_mcnp.sbatch run_002`. Pulling does not modify input snapshots in existing raw run folders.
+Use a fresh label such as `measurement_001` for this loading. Previous `run_001`/`run_002` outputs remain unchanged and represent the earlier geometry. Pulling does not modify existing raw input snapshots, but queued jobs copy the current input only when they start.
 
 The MPI count includes MCNP's manager rank, normally leaving 111 transport workers. `tasks 1` specifies one OpenMP thread per rank, not the MPI process count. See the [MCNP execution documentation](https://mcnp.lanl.gov/pdf_files/TechReport_2024_LANL_LA-UR-24-24602Rev.1_KuleszaAdamsEtAl.pdf#page=249) and [kinetics-option documentation](https://mcnp.lanl.gov/pdf_files/TechReport_2010_LANL_LA-UR-10-01700_Kiedrowski.pdf#page=4).

@@ -6,6 +6,8 @@
 - `fns_cluster/keff/selected_model/`: M0/M1/M2 MCNP reference runs and a place for the selected D2 input.
 - `fns_cluster/leakage/`: saved controls for the later leakage study.
 
+The inputs use the revised measurement loading: only the black center column is flipped, four detector channels contain the He-3 surrogate, and the removed R8 slug is replaced by air. See [geometry and homogenization notes](fns_cluster/MODEL_NOTES.md). Use a new label such as `measurement_001` for these calculations; older runs describe a different configuration.
+
 ## Run the MCNP references
 
 The script loads `mcnp6` and uses `mcnp6.mpi`. From the repository root:

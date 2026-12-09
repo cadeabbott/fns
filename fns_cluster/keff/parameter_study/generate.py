@@ -96,7 +96,7 @@ def generate_inputs(output_directory):
     for level, mesh_name in enumerate(MESH_NAMES, start=1):
         lines = template.splitlines()
         lines[0] = '1     0     0'
-        lines[1] = 'FNS M2 pedestal - D2 candidate - mesh level {}'.format(level)
+        lines[1] = 'FNS revised loading - D2 candidate - mesh level {}'.format(level)
         mesh_input = '\n'.join(lines) + '\n'
         dimensions = []
 

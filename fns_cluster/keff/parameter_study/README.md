@@ -8,13 +8,15 @@
 
 ## Inputs
 
+These inputs use the revised measurement loading, He-3 surrogate, and air-filled R8 source slot. See [model notes](../../MODEL_NOTES.md). Use a fresh run label such as `measurement_001` for the new geometry.
+
 Three meshes × 30/70/250 groups × S8/S16 = 18 cases.
 
 | Mesh | Fine dimensions | Cells |
 |---|---|---:|
-| Coarse | 69 × 79 × 31 | 168,981 |
-| Medium | 77 × 89 × 45 | 308,385 |
-| Fine | 109 × 113 × 69 | 849,873 |
+| Coarse | 69 × 79 × 35 | 190,785 |
+| Medium | 77 × 89 × 47 | 322,091 |
+| Fine | 109 × 113 × 70 | 862,190 |
 
 The template is `../../templates/partisn/d2_reduced/input.inp`. It supplies all geometry, material, nuclear-data and solver cards. Generation changes only the header/title, mesh subdivisions, group count and S_N order. Medium divides material intervals to at most 5.08 cm. Fine refines these to at most 2.54 cm and bisects full transverse fuel intervals. Material boundaries stay fixed.
 
@@ -51,12 +53,12 @@ Indices follow coarse, medium, fine; within each mesh, 30, 70, 250 groups; withi
 For just `fine_g250_s08` and `fine_g250_s16`:
 
 ```bash
-sbatch rerun_fine_250.sbatch
+sbatch rerun_fine_250.sbatch measurement_001
 ```
 
 Each task requests an exclusive node, 112 ranks, 8 hours, and **all available node memory** (`--mem=0`) instead of the original 64 GB. The two cases run sequentially. Add the same required module loads as in `run.sbatch`, and pass any required account/partition options to `sbatch`.
 
-This script intentionally reuses each case's `raw/run_001/` directory, refreshes its input snapshot, and overwrites console output and exit status. It does not clean solver files; PARTISN overwrites its outputs. Only run it after the previous jobs for these cases have stopped. After both reruns finish, collect `run_001` normally to update the CSV and plots alongside the other 16 cases.
+This script intentionally reuses each case's named raw directory (`raw/measurement_001/` in this example; the legacy default without an argument is `raw/run_001/`), refreshes its input snapshot, and overwrites console output and exit status. It does not clean solver files; PARTISN overwrites its outputs. Only run it after the previous jobs for these cases have stopped. After both reruns finish, collect the same run label normally to update the CSV and plots alongside the other 16 cases.
 
 ## Collect
 

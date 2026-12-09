@@ -9,7 +9,7 @@
 #SBATCH --array=0-1%1
 #SBATCH --output=slurm-fine250-%A_%a.out
 
-# Submit from this directory: sbatch rerun_fine_250.sbatch
+# Submit from this directory: sbatch rerun_fine_250.sbatch measurement_001
 # --mem=0 requests all available node memory instead of the original 64 GB.
 # Add any required module loads here.
 set -euo pipefail
@@ -20,9 +20,10 @@ executable="$study_directory/../../partisn_ln"
 cases=(fine_g250_s08 fine_g250_s16)
 case_name="${cases[$SLURM_ARRAY_TASK_ID]}"
 case_directory="$study_directory/cases/$case_name"
-run_directory="$case_directory/raw/run_001"
+run_label="${1:-run_001}"
+run_directory="$case_directory/raw/$run_label"
 
-# Reuse run_001 without cleaning out solver files; PARTISN overwrites them.
+# Reuse the named run without cleaning solver files; PARTISN overwrites them.
 mkdir -p "$run_directory"
 # Invalidate the previous exit status until this rerun finishes successfully.
 printf '1\n' > "$run_directory/exit_code.txt"
