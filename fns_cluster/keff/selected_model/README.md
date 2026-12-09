@@ -66,7 +66,7 @@ case,keff,standard_deviation,runtime_seconds
 
 The script reads the final combined collision/absorption/track-length estimate and its one-standard-deviation uncertainty from each `outp`. Runtime is the last `computer time = ... minutes` entry, converted to seconds (an explicitly seconds-valued entry is also accepted). This MCNP computer-time measure is not automatically comparable to PARTISN's solver iteration time, especially for MPI runs; establish equivalent timing definitions before reporting speedup. It is not a Slurm elapsed-time measurement.
 
-Missing or failed runs have blank numeric fields and a terminal message. A zero exit code alone is insufficient: the script also checks for lost-particle/failure diagnostics and completion of the requested KCODE cycle count. A missing runtime leaves just that field blank. Review MCNP source-convergence and statistical checks separately. Python 3.6.15 is supported; no extra packages are needed. CSVs stay Git-ignored.
+Missing, failed, or changed-input runs have blank numeric fields and a terminal message. A zero exit code alone is insufficient: the script also checks for lost-particle/failure diagnostics and completion of the requested KCODE cycle count. A missing runtime leaves just that field blank. Review MCNP source-convergence and statistical checks separately. Python 3.6.15 is supported; no extra packages are needed. CSVs stay Git-ignored.
 
 ## Revised geometry
 

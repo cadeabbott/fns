@@ -4,11 +4,13 @@
 #SBATCH --ntasks=112
 #SBATCH --cpus-per-task=1
 #SBATCH --time=08:00:00
-#SBATCH --mem=64G
+#SBATCH --exclusive
+#SBATCH --mem=0
 #SBATCH --array=0-17%1
 #SBATCH --output=slurm-%A_%a.out
 
 # Submit from this directory: sbatch run.sbatch run_001
+# All node memory avoids the former 64 GB cap on fine/250-group cases.
 # Add any required module loads here.
 set -euo pipefail
 export OMP_NUM_THREADS=1

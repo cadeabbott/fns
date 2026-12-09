@@ -31,13 +31,13 @@ This rewrites `cases/*/input.inp` but does not touch existing raw runs. With the
 Place the executable at `../../partisn_ln` and add any required module loads to `run.sbatch`. Run from this directory:
 
 ```bash
-sbatch run.sbatch run_001
+sbatch run.sbatch measurement_001
 ```
 
-Every case requests 112 ranks on one node, 64 GB, 8 hours. One case runs at a time by default. To allow three full-node jobs at once:
+Every case requests 112 ranks on one exclusive node, all available node memory (`--mem=0`), and 8 hours. This removes the 64-GB cap that affected the earlier fine/250-group jobs. See the [Slurm memory option](https://slurm.schedmd.com/sbatch.html#OPT_mem). One case runs at a time by default. To allow three full-node jobs at once:
 
 ```bash
-sbatch --array=0-17%3 run.sbatch run_001
+sbatch --array=0-17%3 run.sbatch measurement_001
 ```
 
 Pass any required `--account` and `--partition` options before `run.sbatch`. For a single 30-minute pilot:
@@ -56,7 +56,7 @@ For just `fine_g250_s08` and `fine_g250_s16`:
 sbatch rerun_fine_250.sbatch measurement_001
 ```
 
-Each task requests an exclusive node, 112 ranks, 8 hours, and **all available node memory** (`--mem=0`) instead of the original 64 GB. The two cases run sequentially. Add the same required module loads as in `run.sbatch`, and pass any required account/partition options to `sbatch`.
+Each task requests an exclusive node, 112 ranks, 8 hours, and **all available node memory** (`--mem=0`) as in the main study script. The two cases run sequentially. Add the same required module loads as in `run.sbatch`, and pass any required account/partition options to `sbatch`.
 
 This script intentionally reuses each case's named raw directory (`raw/measurement_001/` in this example; the legacy default without an argument is `raw/run_001/`), refreshes its input snapshot, and overwrites console output and exit status. It does not clean solver files; PARTISN overwrites its outputs. Only run it after the previous jobs for these cases have stopped. After both reruns finish, collect the same run label normally to update the CSV and plots alongside the other 16 cases.
 
@@ -65,10 +65,10 @@ This script intentionally reuses each case's named raw directory (`raw/measureme
 After all jobs finish:
 
 ```bash
-python3 postprocess.py --attempt run_001
+python3 postprocess.py --attempt measurement_001
 ```
 
-`results/run_001/summary.csv` contains only `case,keff,runtime_seconds`. The parser reads:
+`results/measurement_001/summary.csv` contains only `case,keff,runtime_seconds`. The parser reads:
 
 ```text
 summary integral-k-eff = ...

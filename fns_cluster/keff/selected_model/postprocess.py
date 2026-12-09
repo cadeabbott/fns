@@ -90,7 +90,11 @@ def main():
     for model in MODELS:
         row = [model, '', '', '']
         try:
-            keff, deviation, runtime = read_result(DIRECTORY / model / 'raw' / args.attempt)
+            model_directory = DIRECTORY / model
+            run_directory = model_directory / 'raw' / args.attempt
+            if (model_directory / 'input.inp').read_bytes() != (run_directory / 'input.inp').read_bytes():
+                raise ValueError('input has changed since this run')
+            keff, deviation, runtime = read_result(run_directory)
             row = [model, keff, deviation, '' if runtime is None else runtime]
             if runtime is None:
                 print('{}: no recognized MCNP computer time; runtime left blank'.format(model))

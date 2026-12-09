@@ -8,19 +8,33 @@
 
 The inputs use the revised measurement loading: only the black center column is flipped, four detector channels contain the He-3 surrogate, and the removed R8 slug is replaced by air. See [geometry and homogenization notes](fns_cluster/MODEL_NOTES.md). Use a new label such as `measurement_001` for these calculations; older runs describe a different configuration.
 
+## Fresh cluster checkout
+
+Keep `partisn_ln` and any site-specific module/account settings before replacing an older checkout. The executable is deliberately not in Git. Renaming the old checkout also keeps earlier runs available without mixing them into the revised study. Wait for jobs using the old checkout to finish, or cancel those jobs, before moving it.
+
+```bash
+# From the directory containing the old fns checkout:
+mv fns fns_old_configuration
+git clone https://github.com/cadeabbott/fns.git
+cp fns_old_configuration/fns_cluster/partisn_ln fns/fns_cluster/
+cd fns
+```
+
+Use a different archive name if `fns_old_configuration` already exists. Restore any site-specific module loads or pass your required `--account`/`--partition` when submitting. Run a short cluster pilot to check the updated geometry and He-3 nuclear-data availability; local geometry checks cannot establish a clean MCNP transport run.
+
 ## Run the MCNP references
 
 The script loads `mcnp6` and uses `mcnp6.mpi`. From the repository root:
 
 ```bash
 cd fns_cluster/keff/selected_model
-sbatch run_mcnp.sbatch run_001
+sbatch run_mcnp.sbatch measurement_001
 
 # After the reference runs finish:
-python3 postprocess.py --attempt run_001
+python3 postprocess.py --attempt measurement_001
 ```
 
-This queues M0, M1 and M2 with **112 ranks per simulation**. See the [reference-run instructions](fns_cluster/keff/selected_model/README.md). D2 is reserved until its settings are selected. The MCNP collector writes `results/run_001/summary.csv` with case, keff, standard deviation and MCNP computer time in seconds. Failed runs remain blank.
+This queues M0, M1 and M2 with **112 ranks per simulation**. See the [reference-run instructions](fns_cluster/keff/selected_model/README.md). D2 is reserved until its settings are selected. The MCNP collector writes `results/measurement_001/summary.csv` with case, keff, standard deviation and MCNP computer time in seconds. Failed runs remain blank.
 
 ## Run the k-effective study
 
@@ -29,15 +43,15 @@ Place `partisn_ln` in `fns_cluster/`. Add required module loads to `run.sbatch` 
 ```bash
 cd fns_cluster/keff/parameter_study
 python3 generate.py
-sbatch run.sbatch run_001
+sbatch run.sbatch measurement_001
 
 # After all cases finish:
-python3 postprocess.py --attempt run_001
+python3 postprocess.py --attempt measurement_001
 ```
 
-Each array task gets **112 ranks, one node, 64 GB and 8 hours**. The default runs one case at a time. Use a new run label for a repeat study.
+Each array task gets **112 ranks, one exclusive node, all available node memory and 8 hours**. The default runs one case at a time. Use a new run label for a repeat study.
 
-The output is `results/run_001/summary.csv`, with exactly:
+The output is `results/measurement_001/summary.csv`, with exactly:
 
 ```text
 case,keff,runtime_seconds
