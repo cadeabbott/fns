@@ -122,10 +122,10 @@
     "surface": 2243,
     "ijk": [
       2,
-      3,
+      4,
       2
     ],
-    "path": "(2271<91[2 3 2]<81)",
+    "path": "(2271<91[2 4 2]<81)",
     "local_box": [
       [
         8.272491804675,
@@ -146,8 +146,8 @@
         46.083508195325
       ],
       [
-        58.42,
-        68.58
+        76.2,
+        86.36
       ],
       [
         57.294491804675005,
@@ -162,11 +162,11 @@
   "detector_cell": 9701,
   "detector_material": 200,
   "detector_za": 2003,
-  "template_sha256": "56e2c7123819e2b9c166b5566a0b0979b660928feda6241772a8e42ea67829e7",
-  "input_sha256": "6b34698b89a0cd885c06691324522790bf470f61f69796594c6f94640033a171",
+  "template_sha256": "56bece199b00368fffe0396d1eefa61290cebfe88b29bd1981771a5f87795419",
+  "input_sha256": "2391b9b020f468c0bf2149af61c13c05401f861c46d1249ffad5874f88863a3c",
   "count_convention": "Fixed total count with iid uniform times",
   "source_notes": [
-    "R8 uniform volume is the entire removed M2 prism; capsule remains omitted.",
+    "R3 uniform volume is the entire removed M2 prism; capsule remains omitted.",
     "SF absolute rate uses inventory decay data; MCNP native PRINT 38 determines isotope selection and emitted multiplicity.",
     "Reference SF neutron rate is not an imposed override of native MCNP multiplicity.",
     "No prehistory at default warmup=0: startup acquisition, not proven stationary response.",

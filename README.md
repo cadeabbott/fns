@@ -7,7 +7,7 @@
 - `fns_cluster/leakage/`: saved controls for the later leakage study.
 - `fns_cluster/detector_response/`: M2 with the external He-3 tube and corrected aluminum support, a timed volumetric AmBe + uranium-SF source, HDF5 PTRAC, and Feynman-Y processing. See the [detector workflow](fns_cluster/detector_response/README.md); run its pilot before the 10-second acquisition.
 
-The inputs use the revised measurement loading: only the black center column is flipped, four detector channels contain the He-3 surrogate, and the removed R8 slug is replaced by air. See [geometry and homogenization notes](fns_cluster/MODEL_NOTES.md). Use a new label such as `measurement_001` for these calculations; older runs describe a different configuration.
+The inputs use the revised measurement loading: only the black center column is flipped, four detector channels contain the He-3 surrogate, and the removed R3 slug is replaced by air. See [geometry and homogenization notes](fns_cluster/MODEL_NOTES.md). Use a new label such as `measurement_001` for these calculations; older runs describe a different configuration.
 
 ## Fresh cluster checkout
 

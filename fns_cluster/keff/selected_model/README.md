@@ -11,7 +11,7 @@ M2 is the MCNP reference on the same physical domain as the PARTISN parameter st
 
 ## MCNP inputs
 
-The inputs match the corresponding `../../templates/mcnp/` decks. M0 now denotes the cylindrical reference for the revised measurement loading, not an unchanged copy of Austin's original model. The R8 source slot is air, and only the black center column is flipped. See [model assumptions and homogenization](../../MODEL_NOTES.md).
+The inputs match the corresponding `../../templates/mcnp/` decks. M0 now denotes the cylindrical reference for the revised measurement loading, not an unchanged copy of Austin's original model. The R3 source slot is air, and only the black center column is flipped. See [model assumptions and homogenization](../../MODEL_NOTES.md).
 
 All three use:
 

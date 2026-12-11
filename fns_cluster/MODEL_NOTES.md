@@ -7,16 +7,18 @@ The M0/M1/M2 inputs and all 18 D2 study cases now use the same revised loading. 
 - 50 nominally full cassettes, 18 partial cassettes, and seven solid-polyethylene cassettes: 2,376 slug positions before substitutions.
 - Only the black center column (B3/B8/B13/B18/B23) is rotated 180 degrees about y. Its horizontal channels face the black exterior; the other four black columns retain their original direction.
 - B8/B13/B18/B23 each have the top-left horizontal channel replaced by a detector, viewed from the black exterior. Both axial slugs are removed: eight substituted slug positions total. B3 retains uranium.
-- R8 has the second vertical slug from the left removed, viewed from the red exterior. All other source-ready positions retain uranium. The final inventory is **2,367 uranium slugs**.
+- R3 has the second vertical slug from the left removed, viewed from the red exterior. All other source-ready positions retain uranium. The final inventory is **2,367 uranium slugs**.
 - Front/rear slits extend from the steel-floor top (y = -1.27 cm) to the roof underside (y = 91.63 cm). They do not penetrate either. The outer width is 17.78 cm; retaining 0.635-cm aluminum side liners gives 16.51 cm clear width.
 - The inner shield cavity is x = -4.27 to 91.63 cm and z = -4.27 to 85.55 cm. Its width and depth differ; all 75 cassette envelopes fit inside it.
 - M2/D2 retain the steel base and 30.48-cm concrete pedestal, cropped to the shield footprint. Bounds are x = [-29.67,116.03], y = [-39.37,116.03], z = [-29.67,110.95] cm, with vacuum exterior boundaries.
 
 ## AmBe source position
 
-The complete removed clad-slug envelope in R8 is **air**. Neither the active AmBe material nor the capsule is represented. M0 uses the cylindrical air slot; M1/M2/D2 use its equal-volume square-prism counterpart. The surrounding polyethylene volume is preserved. This is a common material approximation for all four models; its transport effect has not been quantified.
+The operator corrected the occupied cassette from R8 to **R3** on December 11, 2026. The same second-from-left vertical slug position is used. R8 is restored to uranium; the slot center moves upward by one 17.78-cm cassette pitch. Use a fresh run label (for example `r3_001`); earlier R8 inputs/results describe a different material configuration.
 
-No external neutron source is included in the eigenvalue inputs. The slot center is **(44.958, 63.500, 58.420) cm**, not a measured capsule-center elevation. The new [external-detector fixed-source case](detector_response/README.md) deliberately distributes isotropic AmBe emission uniformly over the complete removed M2 slug prism, with nominal integrated intensity 2.54e6 n/s. This finite source is chosen to match a future PARTISN volume source; it does not imply that the physical pellet fills the slot. The detector-response PARTISN input has not yet been created. Source-cell refinement remains to be checked. Do not infer a measured source emission rate from the geometry omission.
+The complete removed clad-slug envelope in R3 is **air**. Neither the active AmBe material nor the capsule is represented. M0 uses the cylindrical air slot; M1/M2/D2 use its equal-volume square-prism counterpart. The surrounding polyethylene volume is preserved. This is a common material approximation for all four models; its transport effect has not been quantified.
+
+No external neutron source is included in the eigenvalue inputs. The slot center is **(44.958, 81.280, 58.420) cm**, not a measured capsule-center elevation. The new [external-detector fixed-source case](detector_response/README.md) deliberately distributes isotropic AmBe emission uniformly over the complete removed M2 slug prism, with nominal integrated intensity 2.54e6 n/s. This finite source is chosen to match a future PARTISN volume source; it does not imply that the physical pellet fills the slot. The detector-response PARTISN input has not yet been created. Source-cell refinement remains to be checked. Do not infer a measured source emission rate from the geometry omission.
 
 ## He-3 detector surrogate and homogenization
 

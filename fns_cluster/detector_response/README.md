@@ -25,7 +25,9 @@ The previous M2 kill boundary becomes an internal air interface. A new vacuum bo
 
 ## Mixed physical source and duration
 
-AmBe emission is isotropic and uniform throughout the **one removed R8 slug prism**, not throughout R8. Its bounds are x = [43.832491804675,46.083508195325], y = [58.42,68.58], z = [57.294491804675,59.545508195325] cm. The slot remains air; volume = 51.4814798763 cm3. Other R8 fuel is retained. The nominal rate is **2.54e6 n/s**, or **49338.1310 n/cm3/s** inside that volume. This is the reported reference estimate, not a calibrated December 2026 emission rate. The finite source is a modeling choice for matching a future PARTISN volume source, not a measured pellet distribution.
+The occupied cassette is **R3**, corrected from R8 on December 11, 2026. R8's removed slug is restored to fuel. This moves the source and its air slot up 17.78 cm without changing source strength, fuel inventory, or NPS. Use new run labels such as `r3_pilot01` and `r3_acquisition01`; retain earlier R8 run snapshots separately.
+
+AmBe emission is isotropic and uniform throughout the **one removed R3 slug prism**, not throughout R3. Its bounds are x = [43.832491804675,46.083508195325], y = [76.20,86.36], z = [57.294491804675,59.545508195325] cm. The slot remains air; volume = 51.4814798763 cm3. Other R3 fuel is retained. The nominal rate is **2.54e6 n/s**, or **49338.1310 n/cm3/s** inside that volume. This is the reported reference estimate, not a calibrated December 2026 emission rate. The finite source is a modeling choice for matching a future PARTISN volume source, not a measured pellet distribution.
 
 `ambe_spectrum.json` supplies integrated histogram probabilities from the legacy ISO 8529 AmBe spectrum tabulated in [SAND2014-16188, pp. 117–118](https://www.osti.gov/servlets/purl/1177068). The generated histogram has mean energy approximately 4.1554 MeV. Capsule transport is omitted; this is an effective emitted-neutron spectrum.
 

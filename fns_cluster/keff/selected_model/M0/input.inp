@@ -1,7 +1,7 @@
 FNS measurement M0 - air source slot; He3 surrogate
 c Revised loading; only black center column flipped; full-height slits.
-c R8 middle-left vertical slug removed; slot is air; capsule omitted.
-c Later fixed-source location: 44.958 63.5 58.42 cm; none in KCODE.
+c R3 middle-left vertical slug removed; slot is air; capsule omitted.
+c Later fixed-source location: 44.958 81.28 58.42 cm; none in KCODE.
 c He3: 4 atm absolute, 293.15 K, eight clad-slug surrogate segments.
 c No bound-atom S(a,b) cards. Local static checks are not a solver run.
 2001 100 -18.95 -2002 u=2 imp:n=1
@@ -549,7 +549,7 @@ c No bound-atom S(a,b) cards. Local static checks are not a solver run.
 81 0 -81 fill=1 imp:n=1
 91 0 -72 lat=1 u=1 fill=0:4 0:4 0:2 6 4 8 5 6 4 4 8 4 5 4 4 8 5 5 5 6 8 4 4 6
      5 7 4 5 3 3 2 2 3 2 2 2 3 2 2 2 2 3 2 3 2 2 3 2 3 2 2 2 6 2 2 2 3 6 2 2 2
-     2 2 2 2 2 2 2 2 2 9 3 2 6 2 2 2 3 imp:n=1
+     2 2 2 2 2 2 2 2 2 2 3 2 6 2 9 2 3 imp:n=1
 998 103 -0.001205 -999 910 911 912 913 918 imp:n=1
 999 0 999 imp:n=0
 

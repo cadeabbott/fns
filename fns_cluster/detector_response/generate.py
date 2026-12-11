@@ -83,8 +83,8 @@ def inventory(cell, surface, data):
                              volume_cm3=vol,mass_g=vol*density)
                     if mat==100:slugs.append(row)
                     elif u==9:sources.append(row)
-    if len(slugs)!=2367 or len(sources)!=1 or sources[0]['ijk']!=[2,3,2]:
-        raise ValueError('Unexpected revised fuel inventory / R8 source slot')
+    if len(slugs)!=2367 or len(sources)!=1 or sources[0]['ijk']!=[2,4,2]:
+        raise ValueError('Unexpected revised fuel inventory / R3 source slot')
     material=next(c for c in data if c.lower().startswith('m100 ')).split()[1:]
     fractions={int(z.split('.')[0]):-float(w) for z,w in zip(material[::2],material[1::2])}
     norm=sum(fractions.values());fractions={z:w/norm for z,w in fractions.items()}
@@ -222,7 +222,7 @@ def build(template,s,spectrum,pilot=False):
               template_sha256=hashlib.sha256(template.encode()).hexdigest(),
               input_sha256=hashlib.sha256(text.encode()).hexdigest(),
               count_convention='Poisson N with iid uniform times' if s['poisson_history_count'] and not pilot else 'Fixed total count with iid uniform times',
-              source_notes=['R8 uniform volume is the entire removed M2 prism; capsule remains omitted.',
+              source_notes=['R3 uniform volume is the entire removed M2 prism; capsule remains omitted.',
                             'SF absolute rate uses inventory decay data; MCNP native PRINT 38 determines isotope selection and emitted multiplicity.',
                             'Reference SF neutron rate is not an imposed override of native MCNP multiplicity.',
                             'No prehistory at default warmup=0: startup acquisition, not proven stationary response.',

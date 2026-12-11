@@ -8,7 +8,7 @@
 
 ## Inputs
 
-These inputs use the revised measurement loading, He-3 surrogate, and air-filled R8 source slot. See [model notes](../../MODEL_NOTES.md). Use a fresh run label such as `measurement_001` for the new geometry.
+These inputs use the revised measurement loading, He-3 surrogate, and air-filled R3 source slot. See [model notes](../../MODEL_NOTES.md). Use a fresh run label such as `measurement_001` for the new geometry.
 
 Three meshes × 30/70/250 groups × S8/S16 = 18 cases.
 
