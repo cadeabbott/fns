@@ -1,0 +1,177 @@
+{
+  "pilot": false,
+  "settings": {
+    "acquisition_seconds": 10.0,
+    "warmup_seconds": 0.0,
+    "ambe_neutrons_per_second": 2540000.0,
+    "include_fuel_spontaneous_fission": true,
+    "poisson_history_count": true,
+    "count_seed": 20261210,
+    "mcnp_seed": 41757911,
+    "he3_pressure_atm_absolute": 4.0,
+    "gas_temperature_K": 293.15,
+    "tube_outer_diameter_cm": 2.54,
+    "tube_total_length_cm": 22.86,
+    "tube_wall_and_end_cap_cm": 0.1,
+    "tube_bottom_above_platform_cm": 27.94,
+    "support_inside_width_depth_cm": 16.35125,
+    "support_wall_cm": 0.635,
+    "support_height_cm": 50.8,
+    "tube_to_shield_plane_gap_cm": 0.0,
+    "tube_to_support_gap_cm": 0.0,
+    "outside_air_margin_cm": 10.0,
+    "poly_sab": null,
+    "ptrac_flush_histories": 1000,
+    "pilot_histories": 10000
+  },
+  "dimensions": {
+    "tube_rcc": [
+      43.18,
+      26.67,
+      -30.94,
+      0,
+      22.86,
+      0,
+      1.27
+    ],
+    "gas_rcc": [
+      43.18,
+      26.770000000000003,
+      -30.94,
+      0,
+      22.66,
+      0,
+      1.17
+    ],
+    "support_rpp": [
+      34.369375,
+      51.990625,
+      -1.27,
+      49.529999999999994,
+      -49.83125,
+      -32.21
+    ],
+    "support_hollow_rpp": [
+      35.004374999999996,
+      51.355625,
+      -1.27,
+      49.529999999999994,
+      -49.19625,
+      -32.845
+    ],
+    "world_rpp": [
+      -39.67,
+      126.03,
+      -49.37,
+      126.03,
+      -59.83125,
+      120.95
+    ],
+    "gas_density_g_cm3": 0.0005015197916978899,
+    "gas_volume_cm3": 97.44992331808886,
+    "support_outside_width_depth_cm": 17.62125,
+    "platform_top_y_cm": -1.27,
+    "gas_atoms_barn_cm": 0.00010013903974774292
+  },
+  "nps": 25525308,
+  "expected_source_events": 25529278.43685752,
+  "source_duration_seconds": 10.0,
+  "source_duration_shakes": 1000000000.0,
+  "observation_start_seconds": 0.0,
+  "observation_end_seconds": 10.0,
+  "acquisition_seconds": 10.0,
+  "ambe_neutrons_per_s": 2540000.0,
+  "sf_events_per_s": 12927.843685752077,
+  "total_source_events_per_s": 2552927.8436857522,
+  "realized_total_events_per_s": 2552530.8,
+  "reference_sf_neutrons_per_s": 25984.87149863927,
+  "isotope_rates": [
+    {
+      "za": 92234,
+      "mass_g": 109.51239136205994,
+      "half_life_years": 245500.0,
+      "sf_branch_percent": 1.64e-09,
+      "sf_events_per_s": 0.4134625262948363,
+      "reference_nu": 1.81,
+      "reference_neutrons_per_s": 0.7483671725936537
+    },
+    {
+      "za": 92235,
+      "mass_g": 13840.82925214526,
+      "half_life_years": 704000000.0,
+      "sf_branch_percent": 7e-09,
+      "sf_events_per_s": 0.07744811428790627,
+      "reference_nu": 1.86,
+      "reference_neutrons_per_s": 0.14405349257550568
+    },
+    {
+      "za": 92238,
+      "mass_g": 1907319.682252281,
+      "half_life_years": 4468000000.0,
+      "sf_branch_percent": 5.45e-05,
+      "sf_events_per_s": 12927.352775111494,
+      "reference_nu": 2.01,
+      "reference_neutrons_per_s": 25983.9790779741
+    }
+  ],
+  "fuel_slug_count": 2367,
+  "ambe_slot": {
+    "cell": 2271,
+    "material": 103,
+    "universe": 9,
+    "surface": 2243,
+    "ijk": [
+      2,
+      3,
+      2
+    ],
+    "path": "(2271<91[2 3 2]<81)",
+    "local_box": [
+      [
+        8.272491804675,
+        10.523508195325
+      ],
+      [
+        5.08,
+        15.24
+      ],
+      [
+        1.414491804675,
+        3.665508195325
+      ]
+    ],
+    "global_box": [
+      [
+        43.832491804675,
+        46.083508195325
+      ],
+      [
+        58.42,
+        68.58
+      ],
+      [
+        57.294491804675005,
+        59.545508195325006
+      ]
+    ],
+    "volume_cm3": 51.481479876305556,
+    "mass_g": 0.06203518325094819
+  },
+  "ambe_volume_emission_density_n_cm3_s": 49338.13103474983,
+  "spectrum_mean_MeV": 4.155422048940554,
+  "detector_cell": 9701,
+  "detector_material": 200,
+  "detector_za": 2003,
+  "template_sha256": "56e2c7123819e2b9c166b5566a0b0979b660928feda6241772a8e42ea67829e7",
+  "input_sha256": "f340ac28d69c7a166338c6cd81aa8899f30d81edce4464c5d45be5a37602a4fe",
+  "count_convention": "Poisson N with iid uniform times",
+  "source_notes": [
+    "R8 uniform volume is the entire removed M2 prism; capsule remains omitted.",
+    "SF absolute rate uses inventory decay data; MCNP native PRINT 38 determines isotope selection and emitted multiplicity.",
+    "Reference SF neutron rate is not an imposed override of native MCNP multiplicity.",
+    "No prehistory at default warmup=0: startup acquisition, not proven stationary response.",
+    "Gas cavity minus 1-mm aluminum walls/end caps is entirely active by assumption.",
+    "M2 cropped steel base/concrete retained; no room or full platform extension added.",
+    "Thermal scattering is inherited from M2 (free gas) unless poly_sab is supplied."
+  ]
+}
